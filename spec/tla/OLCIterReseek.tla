@@ -48,11 +48,15 @@
 \* keybuf_ edits before the same checks, with inode->prior() for next() and
 \* last() for begin(), and prior() re-seeks with fwd = false.
 \*
-\* Not modeled: heap mode, where the re-seek key comes from the heap, and a
-\* step that grows keybuf_ past its buffer, which left the old view pointing
-\* into freed memory (a memory-safety defect, not an ordering one).
+\* Not modeled, as lifetime defects rather than orderings: heap mode, whose
+\* re-seek key was extracted into a key_encoder that died before the re-seek
+\* read it, and a step that grows keybuf_ past its buffer, which left the
+\* old view pointing into freed memory.  test_art_concurrency.cpp's
+\* OLCIteratorStepRestart and OLCIteratorStepRestartHeap tests (17e3adbb)
+\* drive those steps deterministically, and the ASan build runs them.
 \*
-\* OLCIterReseek.cfg passes with SaveCopy.  OLCIterReseek_BugDemo.cfg drops
+\* OLCIterReseek.cfg and OLCIterReseek_Prior.cfg pass with SaveCopy.
+\* OLCIterReseek_BugDemo.cfg and OLCIterReseek_Prior_BugDemo.cfg drop
 \* it and SHOULD violate Monotonic or NoSkipStable.
 
 EXTENDS Integers, Sequences, FiniteSets
