@@ -26,7 +26,7 @@ run_stage() {
 	run_tlc "$1" "$2" "$3"
 	if echo "$TLC_OUTPUT" | grep -q "No error has been found"; then
 		local states
-		states=$(echo "$TLC_OUTPUT" | grep "distinct states found" | grep -oP "\\d+ distinct" | tail -1)
+		states=$(echo "$TLC_OUTPUT" | grep "distinct states found" | grep -oE "[0-9]+ distinct" | tail -1)
 		echo -e "${GREEN}PASS${NC} ($states)"
 	else
 		echo -e "${RED}FAIL${NC}"
