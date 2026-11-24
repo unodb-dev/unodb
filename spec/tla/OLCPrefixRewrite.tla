@@ -20,6 +20,10 @@
 \*      between them and cuts S's prefix (the prefix gets shorter).
 \*      try_insert / try_upsert, the "shared_prefix_length <
 \*      key_prefix_length" arms.
+\*   "touch": an insert into S itself, which leaves its prefix alone: it
+\*      write-locks S only (add_or_choose_subtree's non-full add).  It is the
+\*      writer that can hold S while a collapse holds P, so it is what makes
+\*      the collapse's no-wait restart reachable.
 \*
 \* The descent reached S through S's parent at that time, which it read at
 \* an unlocked version; the prefix word S had then is the one correct at
@@ -103,18 +107,21 @@
 \* OLCPrefixRewrite.cfg (get), OLCPrefixRewrite_Upsert.cfg (upsert),
 \* OLCPrefixRewrite_RemoveChain.cfg (remove_chain), OLCPrefixRewrite_Seek.cfg,
 \* OLCPrefixRewrite_SeekAbsentPrefixKey.cfg and
-\* OLCPrefixRewrite_AbsentPrefixKey.cfg pass with every fix.  Each of the seven
+\* OLCPrefixRewrite_AbsentPrefixKey.cfg pass with every fix.  Each of the eight
 \* OLCPrefixRewrite_BugDemo_*.cfg drops one fix and SHOULD violate the
 \* invariant it names, and each *_Reach.cfg SHOULD violate its guard.
-\* The passing configurations run both writers, so they cover a collapse
-\* racing a split, and the collapse's no-wait restart when the split holds
-\* S; MaxRetries bounds the writers' restarts.
+\* The passing configurations run all three writers, so they cover a
+\* collapse racing a split, and the collapse's no-wait restart when the
+\* touch holds S (the split always holds P first, so it cannot cause that
+\* restart).  MaxRetries bounds the writers' restarts: past it a writer gives
+\* up, which only removes behaviors.
 
 EXTENDS Integers
 
 CONSTANTS
     ReaderKind,     \* "get", "upsert", "remove_chain" or "seek"
-    Writers,        \* subset of {"collapse", "split"}; {"none"} for no writer
+    Writers,        \* subset of {"collapse", "split", "touch"}; {"none"}
+                    \* for no writer
     SurvivorLock,   \* collapse write-locks S, without waiting
     SingleLoad,     \* prefix length and bytes from one load
     KeyEndCheck,    \* check for a key that ends inside the prefix
@@ -126,7 +133,7 @@ CONSTANTS
 OBSOLETE == -1
 Parents == {"G", "P", "Z"}   \* S's possible parents: P, G after a collapse,
                              \* Z after a split
-WKinds == {"collapse", "split"}
+WKinds == {"collapse", "split", "touch"}
 
 VARIABLES
     ver,        \* [Parents -> version]: even unlocked, odd locked, OBSOLETE
@@ -137,6 +144,7 @@ VARIABLES
     w_held,     \* [WKinds -> set of nodes it holds], "S" among them
     w_retries,  \* writer restarts so far
     w_v,        \* [WKinds -> [node -> version]] read by the writer's descent
+    nowait_hit, \* the collapse restarted because S was write-locked
 
     rpc,        \* reader pc
     r_par,      \* the parent the descent read S through
@@ -147,10 +155,11 @@ VARIABLES
     r_expect,   \* the word that is correct at the descent's depth
     r_outcome   \* "match" | "mismatch" | "wrong_match" | "key_end"
 
-vars == <<ver, s_ver, par, word, wpc, w_held, w_retries, w_v, rpc, r_par,
+vars == <<ver, s_ver, par, word, wpc, w_held, w_retries, w_v, nowait_hit,
+          rpc, r_par,
           r_p_ver, r_s_ver, r_len_w, r_bytes_w, r_expect, r_outcome>>
 
-wvars == <<wpc, w_held, w_retries, w_v>>
+wvars == <<wpc, w_held, w_retries, w_v, nowait_hit>>
 rvars == <<rpc, r_par, r_p_ver, r_s_ver, r_len_w, r_bytes_w, r_expect,
            r_outcome>>
 
@@ -167,6 +176,7 @@ Init ==
     /\ w_held = [k \in WKinds |-> {}]
     /\ w_retries = 0
     /\ w_v = [k \in WKinds |-> [n \in Parents \cup {"S"} |-> 0]]
+    /\ nowait_hit = FALSE
     \* The descent has read-locked P, S's parent, and found S's slot in it.
     /\ rpc = "at_p" /\ r_par = "P" /\ r_p_ver = 0 /\ r_s_ver = 0
     /\ r_len_w = Orig /\ r_bytes_w = Orig /\ r_expect = Orig
@@ -187,11 +197,15 @@ ReleaseAll(k) ==
     /\ s_ver' = IF "S" \in w_held[k] THEN s_ver + 1 ELSE s_ver
     /\ w_held' = [w_held EXCEPT ![k] = {}]
 
+\* Past MaxRetries, the model bound, a writer that would restart gives up:
+\* it releases what it holds and leaves the model.
 Restart(k) ==
-    /\ w_retries < MaxRetries
     /\ ReleaseAll(k)
-    /\ w_retries' = w_retries + 1
-    /\ wpc' = [wpc EXCEPT ![k] = "idle"]
+    /\ IF w_retries < MaxRetries
+       THEN /\ w_retries' = w_retries + 1
+            /\ wpc' = [wpc EXCEPT ![k] = "idle"]
+       ELSE /\ UNCHANGED w_retries
+            /\ wpc' = [wpc EXCEPT ![k] = "done"]
 
 \* Upgrade k's read of n at its descent version, or restart.
 Upgrade(k, n, next) ==
@@ -214,24 +228,25 @@ CDescend ==
        ELSE /\ Even(ver["G"]) /\ Even(ver["P"]) /\ Even(s_ver)
             /\ w_v' = [w_v EXCEPT !["collapse"] = [n \in Vers |-> VerOf(n)]]
             /\ wpc' = [wpc EXCEPT !["collapse"] = "lock_g"]
-    /\ UNCHANGED <<ver, s_ver, par, word, w_held, w_retries>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<ver, s_ver, par, word, w_held, w_retries>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 CLockG ==
     /\ wpc["collapse"] = "lock_g"
     /\ Upgrade("collapse", "G", "lock_p")
-    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 CLockP ==
     /\ wpc["collapse"] = "lock_p"
     /\ Upgrade("collapse", "P", IF SurvivorLock THEN "lock_s" ELSE "rewrite")
-    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 \* try_read_lock_no_wait() on S, then the upgrade: if S is write-locked or
 \* moved, the collapse restarts at once.
 CLockS ==
     /\ wpc["collapse"] = "lock_s"
-    /\ IF Even(s_ver) THEN Upgrade("collapse", "S", "rewrite")
-       ELSE Restart("collapse")
+    /\ IF Even(s_ver)
+       THEN Upgrade("collapse", "S", "rewrite") /\ UNCHANGED nowait_hit
+       ELSE Restart("collapse") /\ nowait_hit' = TRUE
     /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED rvars
 
 \* Prepend P's prefix to S's.
@@ -239,7 +254,7 @@ CRewrite ==
     /\ wpc["collapse"] = "rewrite"
     /\ word' = [word EXCEPT !.collapses = @ + 1]
     /\ wpc' = [wpc EXCEPT !["collapse"] = "unlock"]
-    /\ UNCHANGED <<ver, s_ver, par, w_held, w_retries, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<ver, s_ver, par, w_held, w_retries, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 \* Link S in G, obsolete P, unlock.
 CUnlock ==
@@ -249,7 +264,7 @@ CUnlock ==
     /\ s_ver' = IF "S" \in w_held["collapse"] THEN s_ver + 1 ELSE s_ver
     /\ w_held' = [w_held EXCEPT !["collapse"] = {}]
     /\ wpc' = [wpc EXCEPT !["collapse"] = "done"]
-    /\ UNCHANGED <<word, w_retries, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<word, w_retries, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 \* The split's descent: S's current parent, then S.  NONE marks the nodes
 \* it did not read.
@@ -262,34 +277,56 @@ SDescend ==
     /\ w_v' = [w_v EXCEPT !["split"] = [n \in Vers |->
                   IF n = "S" THEN s_ver ELSE IF n = par THEN ver[n] ELSE NOREAD]]
     /\ wpc' = [wpc EXCEPT !["split"] = "lock_parent"]
-    /\ UNCHANGED <<ver, s_ver, par, word, w_held, w_retries>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<ver, s_ver, par, word, w_held, w_retries>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 SLockParent ==
     /\ wpc["split"] = "lock_parent"
     /\ Upgrade("split", CHOOSE m \in Parents : w_v["split"][m] # NOREAD,
                "lock_s")
-    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 SLockS ==
     /\ wpc["split"] = "lock_s"
     /\ Upgrade("split", "S", "rewrite")
-    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<par, word, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 \* Put Z between S's parent and S, and cut S's prefix.
 SRewrite ==
     /\ wpc["split"] = "rewrite"
     /\ word' = [word EXCEPT !.splits = @ + 1]
     /\ wpc' = [wpc EXCEPT !["split"] = "unlock"]
-    /\ UNCHANGED <<ver, s_ver, par, w_held, w_retries, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<ver, s_ver, par, w_held, w_retries, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
 
 SUnlock ==
     /\ wpc["split"] = "unlock"
     /\ par' = "Z"
     /\ ReleaseAll("split")
     /\ wpc' = [wpc EXCEPT !["split"] = "done"]
-    /\ UNCHANGED <<word, w_retries, w_v>> /\ UNCHANGED rvars
+    /\ UNCHANGED <<word, w_retries, w_v>> /\ UNCHANGED <<nowait_hit>> /\ UNCHANGED rvars
+
+\* The touch: read S, upgrade it, insert into it, unlock.
+TDescend ==
+    /\ wpc["touch"] = "idle"
+    /\ Even(s_ver)
+    /\ w_v' = [w_v EXCEPT !["touch"] = [n \in Vers |->
+                  IF n = "S" THEN s_ver ELSE NOREAD]]
+    /\ wpc' = [wpc EXCEPT !["touch"] = "lock_s"]
+    /\ UNCHANGED <<ver, s_ver, par, word, w_held, w_retries, nowait_hit>>
+    /\ UNCHANGED rvars
+
+TLockS ==
+    /\ wpc["touch"] = "lock_s"
+    /\ Upgrade("touch", "S", "unlock")
+    /\ UNCHANGED <<par, word, w_v, nowait_hit>> /\ UNCHANGED rvars
+
+TUnlock ==
+    /\ wpc["touch"] = "unlock"
+    /\ ReleaseAll("touch")
+    /\ wpc' = [wpc EXCEPT !["touch"] = "done"]
+    /\ UNCHANGED <<par, word, w_retries, w_v, nowait_hit>> /\ UNCHANGED rvars
 
 Writer ==
+    \/ TDescend \/ TLockS \/ TUnlock
     \/ CDescend \/ CLockG \/ CLockP \/ CLockS \/ CRewrite \/ CUnlock
     \/ SDescend \/ SLockParent \/ SLockS \/ SRewrite \/ SUnlock
 
@@ -422,6 +459,10 @@ StateConstraint == \A n \in Parents : ver[n] <= 12
 \* Reachability guards, which the OLCPrefixRewrite*_Reach.cfg must violate:
 \* a stale compare that the descent catches and restarts on.
 ReachStaleRestart == ~(rpc = "restart" /\ r_bytes_w # r_expect)
+
+\* Reachability guard, which OLCPrefixRewrite_NoWait_Reach.cfg must violate:
+\* the collapse finds S write-locked and restarts without waiting.
+ReachNoWaitRestart == ~nowait_hit
 
 \* Reachability guard, which OLCPrefixRewrite_Retry_Reach.cfg must violate:
 \* a writer restarts because the other moved or holds a node it needs.
