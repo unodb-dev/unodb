@@ -30,7 +30,20 @@
 \* no longer shares a cut-point parent, and is modeled as finishing.
 \*
 \* Versions are abstracted to "unchanged since this cut's descent" flags: a
-\* lock release moves a node's version for everyone.
+\* lock release moves a node's version for everyone.  A collapse obsoletes X
+\* and the collapsing cut's chain; the model frees them instead, which no
+\* behavior can observe: the other cut cannot be waiting for X in Step 3
+\* then (NoCollapseUnderWaiter), and its fresh descent leaves the model.
+\*
+\* With GIsRoot, X is the root and G stands for the root pointer, which has
+\* no descent version: lock_root_pointer_to_stk0() read-locks it fresh and
+\* checks that it still points to X.  So a restart that moves it fails no
+\* other cut's check, and SurvivorFirst is not needed there.
+\*
+\* Not modeled: the third case in the Step 4.1 comment, a cut whose
+\* cut-point parent is this cut's survivor and which replaces it, whose
+\* grandparent check this cut's lock on X fails anyway; more than two cuts;
+\* chains other than these; an insert racing the cuts.
 \*
 \* Safety:
 \*   no deadlock (CHECK_DEADLOCK; both cuts finishing is the only end state)
@@ -38,17 +51,26 @@
 \*      still holding its chain after that cut restarted (ChainFirst)
 \*   NoSpuriousGrandparentRestart: no Step 4.1 grandparent check fails
 \*      (SurvivorFirst)
-\* Liveness, under strong fairness for each cut (a fair spin):
+\* Liveness, under strong fairness for each cut: a cut whose next step is
+\* enabled infinitely often takes it.  Strong, not weak, because B's Step 3
+\* is enabled only while X is free, which A's restarts make intermittent; a
+\* spinning try_read_lock retries often enough to see such windows.
 \*   BothFinish: both removes finish
 \*
-\* OLCCollapseSurvivorLock.cfg passes with all three rules.  Each of the
-\* three OLCCollapseSurvivorLock_BugDemo_*.cfg drops one rule and SHOULD fail:
-\* _Wait deadlocks, _ReleaseCppFirst violates ChainTopFreeForHolder, and
-\* _GrandparentFirst violates NoSpuriousGrandparentRestart.
+\* ChainTopFreeForHolder and NoSpuriousGrandparentRestart flag the first
+\* wasted restart that dropping ChainFirst or SurvivorFirst causes.  The
+\* harm is that such restarts can repeat forever: the two cuts restart each
+\* other in a cycle, and BothFinish fails even under strong fairness.
+\*
+\* OLCCollapseSurvivorLock.cfg and OLCCollapseSurvivorLock_Root.cfg pass with
+\* all three rules.  Each OLCCollapseSurvivorLock_BugDemo_*.cfg drops one
+\* rule and SHOULD fail: _Wait deadlocks, and _ReleaseCppFirst and
+\* _GrandparentFirst violate BothFinish.
 
 EXTENDS Naturals
 
-CONSTANTS NoWait, SurvivorFirst, ChainFirst
+CONSTANTS NoWait, SurvivorFirst, ChainFirst,
+          GIsRoot   \* G is the root pointer: X is the root
 
 Nodes == {"G", "X", "CA", "CB", "CB2"}
 Cuts == {"A", "B"}
@@ -168,10 +190,12 @@ LockSurvivor(c) ==
        ELSE FALSE   \* wait: not enabled until the survivor is free
     /\ UNCHANGED <<collapsed, xTakenAfterRestart>>
 
-\* Step 4.1, grandparent: upgrade G at the descent version.
+\* Step 4.1, grandparent: upgrade G at the descent version, or for the root
+\* pointer, lock it fresh (waiting) while it still points to X.
 LockGrandparent(c) ==
     /\ pc[c] = "gp"
-    /\ IF CanUpgrade(c, "G")
+    /\ GIsRoot => Free("G")
+    /\ IF IF GIsRoot THEN collapsed = "none" ELSE CanUpgrade(c, "G")
        THEN Take(c, "G") /\ UNCHANGED <<ok, gpFailed>>
             /\ pc' = [pc EXCEPT ![c] = IF SurvivorFirst THEN "cut" ELSE "survivor"]
        ELSE /\ gpFailed' = TRUE
@@ -206,6 +230,9 @@ FairSpec == Spec /\ \A c \in Cuts : SF_vars(CutNext(c))
 ChainTopFreeForHolder == ~xTakenAfterRestart
 
 NoSpuriousGrandparentRestart == ~gpFailed
+
+\* No cut collapses X while the other waits for X in Step 3.
+NoCollapseUnderWaiter == pc["B"] = "step3" => collapsed = "none"
 
 BothFinish == <>(\A c \in Cuts : pc[c] = "done")
 

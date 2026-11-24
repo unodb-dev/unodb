@@ -58,9 +58,10 @@ Stage 16 models two chain cuts whose cut-point parent is the same two-child
 I4, each of which would collapse it into the other's chain top.  It checks
 the three rules of Step 4.1's survivor lock: lock it without waiting, before
 the grandparent, and on a restart release it and the chain before the
-cut-point parent.  It checks that both removes finish, under fairness.  Its
-bug demonstrations deadlock, or hand the cut-point parent over while the
-chain is still locked, or fail the other cut's grandparent check.
+cut-point parent.  It checks that both removes finish, under fairness, with
+the I4 below the root and at the root.  Without the first rule the cuts
+deadlock; without either of the others they can restart each other
+forever.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
