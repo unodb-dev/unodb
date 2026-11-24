@@ -20,13 +20,17 @@
    Round 3 extension: WErase action models concurrent removal (key absent
    on re-traverse). Upserter detects key-absent and restarts (takes insert
    path on next iteration since key is gone).
+
+   With CheckVersion FALSE, as in OLCUpsertErase_BugDemo.cfg, the upserter
+   erases without comparing versions and violates CASSafety.
 *)
 
 EXTENDS Naturals
 
-CONSTANTS Values, Empty
+CONSTANTS Values, Empty, CheckVersion
   (* Values = {V1, V2} — the domain of possible values at this key.
-     Empty — sentinel indicating the key has been erased. Must not be in Values. *)
+     Empty — sentinel indicating the key has been erased. Must not be in Values.
+     CheckVersion — FALSE: UValidate skips the version comparison. *)
 
 ASSUME Empty \notin Values
 
@@ -121,13 +125,14 @@ URetraverse ==
     /\ UNCHANGED <<value, version, u_observed, u_obs_ver, wpc, w_new_val>>
 
 (* Step 4: Validate version. Key still exists and version matches → proceed.
-   Version mismatch → retry from idle. Key absent → retry from idle. *)
+   Version mismatch → retry from idle. Key absent → retry from idle.
+   CheckVersion FALSE skips the version comparison. *)
 UValidate ==
     /\ upc = "retraversing"
     /\ version % 2 = 0          \* can acquire write lock
     /\ value # Empty             \* key still exists
-    /\ IF u_obs_ver = version
-       THEN                      \* Version matches — value unchanged, proceed
+    /\ IF ~CheckVersion \/ u_obs_ver = version
+       THEN
             /\ version' = version + 1   \* acquire write lock (odd)
             /\ upc' = "write_locked"
        ELSE                      \* Version mismatch — value may have changed, retry
