@@ -85,10 +85,14 @@
 \*   NoStaleDepthResult: a descent that finishes used the prefix word that is
 \*                       correct at its depth
 \*
-\* Descents this stage covers through the kinds above: try_get, try_insert,
-\* try_upsert and try_remove_key_view, and try_seek, which read-locks S and
-\* then checks its parent ("get") and checks S before acting on any outcome
-\* of the comparison.  try_upsert_erase's key_view descent acts on a match
+\*   "seek":   the iterator's try_seek: read-lock S, then check the parent
+\*             (the check at the top of its loop).  On a mismatch or a key
+\*             that ends in the prefix it acts by calling
+\*             try_left_most_traversal() or try_right_most_traversal() with
+\*             the parent's read lock, whose first step checks the parent;
+\*             on a match it descends, and the next level checks S.
+\*
+\* try_upsert_erase's key_view descent acts on a match
 \* only after comparing S's version with the one its lambda saw, then
 \* re-descends through try_remove_key_view, so a stale match there can only
 \* restart.  The iterator's traversals push prefixes, not compare them;
@@ -97,8 +101,9 @@
 \* another cut.
 \*
 \* OLCPrefixRewrite.cfg (get), OLCPrefixRewrite_Upsert.cfg (upsert),
-\* OLCPrefixRewrite_RemoveChain.cfg (remove_chain) and
-\* OLCPrefixRewrite_AbsentPrefixKey.cfg pass with every fix.  Each of the six
+\* OLCPrefixRewrite_RemoveChain.cfg (remove_chain), OLCPrefixRewrite_Seek.cfg,
+\* OLCPrefixRewrite_SeekAbsentPrefixKey.cfg and
+\* OLCPrefixRewrite_AbsentPrefixKey.cfg pass with every fix.  Each of the seven
 \* OLCPrefixRewrite_BugDemo_*.cfg drops one fix and SHOULD violate the
 \* invariant it names, and each *_Reach.cfg SHOULD violate its guard.
 \* The passing configurations run both writers, so they cover a collapse
@@ -108,7 +113,7 @@
 EXTENDS Integers
 
 CONSTANTS
-    ReaderKind,     \* "get", "upsert" or "remove_chain"
+    ReaderKind,     \* "get", "upsert", "remove_chain" or "seek"
     Writers,        \* subset of {"collapse", "split"}; {"none"} for no writer
     SurvivorLock,   \* collapse write-locks S, without waiting
     SingleLoad,     \* prefix length and bytes from one load
@@ -301,7 +306,7 @@ LockS(next) ==
 PValid == ver[r_par] = r_p_ver
 
 RGetLockS ==
-    /\ rpc = "at_p" /\ ReaderKind = "get"
+    /\ rpc = "at_p" /\ ReaderKind \in {"get", "seek"}
     /\ LockS("validate_p")
     /\ UNCHANGED <<r_par, r_p_ver, r_len_w, r_bytes_w, r_expect, r_outcome>>
 
@@ -375,8 +380,10 @@ RUse ==
            checksP == \/ ReaderKind = "upsert" /\ (~actsOnMatch \/ ParentRecheck)
                       \/ ReaderKind = "remove_chain"
                          /\ (~actsOnMatch \/ HandOverCheck)
-           ok == /\ s_ver = r_s_ver
-                 /\ checksP => PValid
+           ok == IF ReaderKind = "seek"
+                 THEN IF actsOnMatch THEN s_ver = r_s_ver ELSE PValid
+                 ELSE /\ s_ver = r_s_ver
+                      /\ checksP => PValid
        IN rpc' = IF ok THEN "finished" ELSE "restart"
     /\ UNCHANGED <<r_par, r_p_ver, r_s_ver, r_len_w, r_bytes_w, r_expect,
                    r_outcome>>
@@ -430,7 +437,7 @@ NoStaleDepthResult ==
 TypeOK ==
     /\ \A n \in Parents : ver[n] \in {OBSOLETE} \cup Nat
     /\ par \in Parents
-    /\ ReaderKind \in {"get", "upsert", "remove_chain"}
+    /\ ReaderKind \in {"get", "upsert", "remove_chain", "seek"}
     /\ rpc \in {"at_p", "validate_p", "lock_s", "read_len", "read_bytes",
                 "compare", "index_past_end", "use", "restart", "finished"}
     /\ r_outcome \in {"match", "mismatch", "wrong_match", "key_end"}

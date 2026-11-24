@@ -70,6 +70,8 @@ run_stage "Stage 14: OLCChainCutVsSplit (root chain cut)" OLCChainCutVsSplit.tla
 run_stage "Stage 14: OLCChainCutVsSplit (root shrink)" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Shrink.cfg
 run_stage "Stage 14: OLCChainCutVsSplit (inner shrink)" OLCChainCutVsSplit.tla OLCChainCutVsSplit_InnerShrink.cfg
 run_stage "Stage 13: OLCPrefixRewrite (absent prefix key)" OLCPrefixRewrite.tla OLCPrefixRewrite_AbsentPrefixKey.cfg
+run_stage "Stage 13: OLCPrefixRewrite (try_seek descent)" OLCPrefixRewrite.tla OLCPrefixRewrite_Seek.cfg
+run_stage "Stage 13: OLCPrefixRewrite (try_seek, absent key)" OLCPrefixRewrite.tla OLCPrefixRewrite_SeekAbsentPrefixKey.cfg
 run_stage "Stage 15: OLCIterReseek (next() re-seek)" OLCIterReseek.tla OLCIterReseek.cfg
 run_stage "Stage 15: OLCIterReseek (prior() re-seek)" OLCIterReseek.tla OLCIterReseek_Prior.cfg
 run_stage "Stage 16: OLCCollapseSurvivorLock (two cuts, one I4)" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock.cfg
@@ -87,6 +89,7 @@ run_bugdemo "Stage 14: root chain cut without root check" OLCChainCutVsSplit.tla
 run_bugdemo "Stage 14: root shrink without root check" OLCChainCutVsSplit.tla OLCChainCutVsSplit_BugDemo_NoRootCheckShrink.cfg
 run_bugdemo "Stage 14: pre-fix chain cut, both checks off" OLCChainCutVsSplit.tla OLCChainCutVsSplit_BugDemo_PreFix.cfg
 run_bugdemo "Stage 13: absent key ending inside a prefix" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_KeyEndAbsent.cfg
+run_bugdemo "Stage 13: try_seek of an absent prefix key" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_SeekKeyEndAbsent.cfg
 run_bugdemo "Stage 14: chain relock without link check" OLCChainCutVsSplit.tla OLCChainCutVsSplit_BugDemo_NoLinkCheck.cfg
 run_bugdemo "Stage 15: re-seek to the modified keybuf_" OLCIterReseek.tla OLCIterReseek_BugDemo.cfg
 run_bugdemo "Stage 15: prior() re-seek to the modified keybuf_" OLCIterReseek.tla OLCIterReseek_Prior_BugDemo.cfg
@@ -101,6 +104,7 @@ run_bugdemo "Stage 13: get catches a stale compare" OLCPrefixRewrite.tla OLCPref
 run_bugdemo "Stage 13: upsert catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_Upsert_Reach.cfg
 run_bugdemo "Stage 13: chain remove catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_RemoveChain_Reach.cfg
 run_bugdemo "Stage 13: a writer restarts for the other" OLCPrefixRewrite.tla OLCPrefixRewrite_Retry_Reach.cfg
+run_bugdemo "Stage 13: try_seek catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_Seek_Reach.cfg
 run_bugdemo "Stage 14: root chain cut restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Reach.cfg
 run_bugdemo "Stage 14: root shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Shrink_Reach.cfg
 run_bugdemo "Stage 14: inner shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_InnerShrink_Reach.cfg
