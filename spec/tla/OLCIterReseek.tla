@@ -21,7 +21,8 @@
 \* It write-locks V's inner node, or the root if V is the only key with its
 \* first byte, since then the root gains or loses a child.
 \*
-\* One next() from cur0.  Its step:
+\* One next() (or, with Fwd = FALSE, prior()) from cur0.  Its step, for
+\* next():
 \*   inner: read the next byte after cur's in cur's inner node, check the
 \*          node.  Found: push it, check again (get_child), done.  Not found:
 \*          pop to the root.
@@ -33,7 +34,8 @@
 \* otherwise it returns it.  The re-seek itself is atomic here: try_seek's
 \* own descent is covered by Stage 13.
 \*
-\* Safety, for the key e that next() returns (END at the end):
+\* Safety, for the key e that the call returns (END at the end), with
+\* "after" in the scan's direction:
 \*   Monotonic:     e is after cur0
 \*   NoSkipStable:  e is not after any stable key that is after cur0
 \*
@@ -41,14 +43,10 @@
 \* view aliased keybuf_ while try_seek() cleared and refilled it
 \* (invalidate()); either way the re-seek key was not the current key.
 \* Key prefixes inside inodes are abstracted away: each level pushes one
-\* byte, as a dispatch byte with an empty prefix would.  prior() is not
-\* modeled separately: try_prior() and try_right_most_traversal() make the
-\* same keybuf_ edits in the same order as try_next() and
-\* try_left_most_traversal(), with prior() for next() and last() for
-\* begin(), before the same checks, and prior() re-seeks with fwd = false
-\* and steps back on a match.  Mirroring the key order maps each behavior
-\* here to one of prior(), and Monotonic and NoSkipStable to their mirrors,
-\* and the fix, save_reseek_key() before the step, is the same call.
+\* byte, as a dispatch byte with an empty prefix would.  Fwd = FALSE models
+\* prior(): try_prior() and try_right_most_traversal() make the same
+\* keybuf_ edits before the same checks, with inode->prior() for next() and
+\* last() for begin(), and prior() re-seeks with fwd = false.
 \*
 \* Not modeled: heap mode, where the re-seek key comes from the heap, and a
 \* step that grows keybuf_ past its buffer, which left the old view pointing
@@ -61,10 +59,11 @@ EXTENDS Integers, Sequences, FiniteSets
 
 CONSTANTS
     SaveCopy,   \* re-seek to a copy of the current key
-    MaxWrites   \* how many times the writer toggles V
+    MaxWrites,  \* how many times the writer toggles V
+    Fwd         \* TRUE: next(); FALSE: prior()
 
-\* V = <<0, 1>> shares cur's inner node; V = <<2, 0>> shares the inner node
-\* that the left-most descent enters; V = <<1, 0>> is the only key with its
+\* V = <<0, 1>> shares an inner node with <<0, 0>> and <<0, 2>>; V = <<2, 0>>
+\* shares one with <<2, 1>>; V = <<1, 0>> is the only key with its
 \* first byte, so its insert or remove writes the root.
 Bytes == {0, 1, 2}
 Stable == {<<0, 0>>, <<0, 2>>, <<2, 1>>}
@@ -72,7 +71,8 @@ Volatile == {<<0, 1>>, <<1, 0>>, <<2, 0>>}
 
 NONE == -1
 ROOT == -2   \* w_node value for the root
-END == <<3>>  \* end(): sorts after every key
+\* end(): after every key for next(), before every key for prior().
+END == IF Fwd THEN <<3>> ELSE <<-2>>
 
 VARIABLES
     present,    \* set of present keys
@@ -108,16 +108,24 @@ Lt(x, y) ==
     \/ x[1] = y[1] /\ Len(x) = 2 /\ Len(y) = 2 /\ x[2] < y[2]
 
 Min(S) == CHOOSE k \in S : \A j \in S : ~Lt(j, k)
+Max(S) == CHOOSE k \in S : \A j \in S : ~Lt(k, j)
+
+\* "x comes after y" in the scan's direction.
+After(x, y) == IF Fwd THEN Lt(y, x) ELSE Lt(x, y)
+
+Pick(S) == IF Fwd THEN CHOOSE x \in S : \A y \in S : x <= y
+           ELSE CHOOSE x \in S : \A y \in S : x >= y
 
 InNode(a) == {k \in present : k[1] = a}
+\* inode->next() / prior(): the next child's byte in the scan's direction.
 NextByte(a, b) ==
-    LET S == {k[2] : k \in {j \in InNode(a) : j[2] > b}}
-    IN IF S = {} THEN NONE ELSE CHOOSE x \in S : \A y \in S : x <= y
+    LET S == {k[2] : k \in {j \in InNode(a) : IF Fwd THEN j[2] > b ELSE j[2] < b}}
+    IN IF S = {} THEN NONE ELSE Pick(S)
 NextFirst(a) ==
-    LET S == {k[1] : k \in {j \in present : j[1] > a}}
-    IN IF S = {} THEN NONE ELSE CHOOSE x \in S : \A y \in S : x <= y
-MinByte(a) == CHOOSE x \in {k[2] : k \in InNode(a)} :
-                  \A y \in {k[2] : k \in InNode(a)} : x <= y
+    LET S == {k[1] : k \in {j \in present : IF Fwd THEN j[1] > a ELSE j[1] < a}}
+    IN IF S = {} THEN NONE ELSE Pick(S)
+\* begin() for the left-most descent, last() for the right-most.
+MinByte(a) == Pick({k[2] : k \in InNode(a)})
 
 -----------------------------------------------------------------------------
 Init ==
@@ -216,7 +224,7 @@ IRootCheck2 ==
     /\ IF rver # it_rv THEN Fail ELSE ipc' = "lm_lock"
     /\ UNCHANGED <<cur0, cur, it_rv, it_nv, lm_v, rb, nb1, keybuf, saved, e>>
 
-\* try_left_most_traversal(): read-lock the inner node (waits while it is
+\* try_left_most_traversal() (right-most for prior()): read-lock the inner node (waits while it is
 \* locked), then try_read_unlock() the root.
 ILmLock ==
     /\ ipc = "lm_lock"
@@ -247,15 +255,16 @@ ILmCheck2 ==
     /\ UNCHANGED <<cur0, cur, it_rv, it_nv, lm_v, rb, nb1, keybuf, saved>>
 
 \* try_seek(akey, match, true): waits out the writer, then finds the first
-\* key >= akey.  A match steps again from it, from a fresh stack.
+\* key >= akey (fwd) or the last key <= akey (prior).  A match steps again
+\* from it, from a fresh stack.
 IReseek ==
     /\ ipc = "reseek"
     /\ wpc \in {"idle", "done"}   \* try_seek retries until no write is in flight
     /\ LET akey == IF SaveCopy THEN saved ELSE keybuf
-           ge == {k \in present : ~Lt(k, akey)}
+           ge == {k \in present : ~After(akey, k)}
        IN IF ge = {} THEN e' = END /\ ipc' = "done"
                           /\ UNCHANGED <<cur, it_rv, it_nv, keybuf, saved>>
-          ELSE LET f == Min(ge) IN
+          ELSE LET f == IF Fwd THEN Min(ge) ELSE Max(ge) IN
                IF f = akey
                THEN /\ cur' = f /\ keybuf' = f /\ saved' = f
                     /\ it_rv' = rver /\ it_nv' = nver[f[1]]
@@ -286,10 +295,10 @@ Spec == Init /\ [][Next]_vars
 \* fails and next() re-seeks.
 ReachReseek == ipc # "reseek"
 
-Monotonic == ipc = "done" => (e = END \/ Lt(cur0, e))
+Monotonic == ipc = "done" => (e = END \/ After(e, cur0))
 
 NoSkipStable ==
     ipc = "done" =>
-        \A s \in Stable : Lt(cur0, s) => (e # END /\ ~Lt(s, e))
+        \A s \in Stable : After(s, cur0) => (e # END /\ ~After(e, s))
 
 =============================================================================

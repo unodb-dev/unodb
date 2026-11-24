@@ -71,6 +71,7 @@ run_stage "Stage 14: OLCChainCutVsSplit (root shrink)" OLCChainCutVsSplit.tla OL
 run_stage "Stage 14: OLCChainCutVsSplit (inner shrink)" OLCChainCutVsSplit.tla OLCChainCutVsSplit_InnerShrink.cfg
 run_stage "Stage 13: OLCPrefixRewrite (absent prefix key)" OLCPrefixRewrite.tla OLCPrefixRewrite_AbsentPrefixKey.cfg
 run_stage "Stage 15: OLCIterReseek (next() re-seek)" OLCIterReseek.tla OLCIterReseek.cfg
+run_stage "Stage 15: OLCIterReseek (prior() re-seek)" OLCIterReseek.tla OLCIterReseek_Prior.cfg
 run_stage "Stage 16: OLCCollapseSurvivorLock (two cuts, one I4)" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock.cfg
 run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VIS.cfg
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
@@ -88,6 +89,7 @@ run_bugdemo "Stage 14: pre-fix chain cut, both checks off" OLCChainCutVsSplit.tl
 run_bugdemo "Stage 13: absent key ending inside a prefix" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_KeyEndAbsent.cfg
 run_bugdemo "Stage 14: chain relock without link check" OLCChainCutVsSplit.tla OLCChainCutVsSplit_BugDemo_NoLinkCheck.cfg
 run_bugdemo "Stage 15: re-seek to the modified keybuf_" OLCIterReseek.tla OLCIterReseek_BugDemo.cfg
+run_bugdemo "Stage 15: prior() re-seek to the modified keybuf_" OLCIterReseek.tla OLCIterReseek_Prior_BugDemo.cfg
 run_bugdemo "Stage 16: collapse waits for the survivor (deadlock)" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_BugDemo_Wait.cfg
 run_bugdemo "Stage 16: restart releases the cut-point parent first" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_BugDemo_ReleaseCppFirst.cfg
 run_bugdemo "Stage 16: grandparent locked before the survivor" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_BugDemo_GrandparentFirst.cfg
@@ -102,6 +104,7 @@ run_bugdemo "Stage 14: root chain cut restarts after a split" OLCChainCutVsSplit
 run_bugdemo "Stage 14: root shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Shrink_Reach.cfg
 run_bugdemo "Stage 14: inner shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_InnerShrink_Reach.cfg
 run_bugdemo "Stage 15: next() re-seeks" OLCIterReseek.tla OLCIterReseek_Reach.cfg
+run_bugdemo "Stage 15: prior() re-seeks" OLCIterReseek.tla OLCIterReseek_Prior_Reach.cfg
 run_bugdemo "Stage 16: a cut restarts without waiting" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_Reach.cfg
 echo
 if [ $FAIL -eq 0 ]; then
