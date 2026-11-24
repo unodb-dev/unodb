@@ -100,6 +100,7 @@ run_bugdemo "H10: insert restarts the reader" OLCRemoveDescent.tla OLCRemoveDesc
 run_bugdemo "Stage 13: get catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_Reach.cfg
 run_bugdemo "Stage 13: upsert catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_Upsert_Reach.cfg
 run_bugdemo "Stage 13: chain remove catches a stale compare" OLCPrefixRewrite.tla OLCPrefixRewrite_RemoveChain_Reach.cfg
+run_bugdemo "Stage 13: a writer restarts for the other" OLCPrefixRewrite.tla OLCPrefixRewrite_Retry_Reach.cfg
 run_bugdemo "Stage 14: root chain cut restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Reach.cfg
 run_bugdemo "Stage 14: root shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_Shrink_Reach.cfg
 run_bugdemo "Stage 14: inner shrink restarts after a split" OLCChainCutVsSplit.tla OLCChainCutVsSplit_InnerShrink_Reach.cfg
