@@ -76,6 +76,7 @@ run_stage "Stage 15: OLCIterReseek (next() re-seek)" OLCIterReseek.tla OLCIterRe
 run_stage "Stage 15: OLCIterReseek (prior() re-seek)" OLCIterReseek.tla OLCIterReseek_Prior.cfg
 run_stage "Stage 16: OLCCollapseSurvivorLock (two cuts, one I4)" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock.cfg
 run_stage "Stage 16: OLCCollapseSurvivorLock (I4 at the root)" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_Root.cfg
+run_stage "Stage 16: root needs no SurvivorFirst" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_RootGrandparentFirst.cfg
 run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VIS.cfg
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
 echo

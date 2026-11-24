@@ -38,7 +38,8 @@
 \* With GIsRoot, X is the root and G stands for the root pointer, which has
 \* no descent version: lock_root_pointer_to_stk0() read-locks it fresh and
 \* checks that it still points to X.  So a restart that moves it fails no
-\* other cut's check, and SurvivorFirst is not needed there.
+\* other cut's check, and SurvivorFirst is not needed there
+\* (OLCCollapseSurvivorLock_RootGrandparentFirst.cfg checks that).
 \*
 \* Not modeled: the third case in the Step 4.1 comment, a cut whose
 \* cut-point parent is this cut's survivor and which replaces it, whose
