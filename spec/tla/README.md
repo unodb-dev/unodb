@@ -22,6 +22,7 @@ Formal models verifying the concurrency protocol for the OLC
 | 13    | OLCPrefixRewrite   | Descent vs in-place prefix rewrite   |
 | 14    | OLCChainCutVsSplit | Chain cut vs split of a node it uses |
 | 15    | OLCIterReseek      | Iterator re-seek after failed step   |
+| 16    | OLCCollapseSurvivorLock | Two cuts collapsing one I4      |
 | H10   | OLCRemoveDescent   | Value bit vs pointer in remove       |
 
 Stage 13 models a descent at an inode's old depth while an I4 collapse or a
@@ -52,6 +53,14 @@ Stage 15 models `next()` after a failed step for key_view keys without a
 heap.  A step writes bytes into `keybuf_` before checks that can fail, and
 the bug demonstration re-seeks to that `keybuf_`, as the code did before it
 saved a copy, and returns an earlier key or skips a stable one.
+
+Stage 16 models two chain cuts whose cut-point parent is the same two-child
+I4, each of which would collapse it into the other's chain top.  It checks
+the three rules of Step 4.1's survivor lock: lock it without waiting, before
+the grandparent, and on a restart release it and the chain before the
+cut-point parent.  It checks that both removes finish, under fairness.  Its
+bug demonstrations deadlock, or hand the cut-point parent over while the
+chain is still locked, or fail the other cut's grandparent check.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
