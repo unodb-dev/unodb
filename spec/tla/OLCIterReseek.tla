@@ -25,7 +25,7 @@
 \* next():
 \*   inner: read the next byte after cur's in cur's inner node, check the
 \*          node.  Found: push it, check again (get_child), done.  Not found:
-\*          pop to the root.
+\*          pop to the root, and check the node again (try_read_unlock).
 \*   root:  read the root's next first byte, check, push it, then descend
 \*          left-most: read-lock that inner node, read its smallest byte,
 \*          push it, check, done.
@@ -195,9 +195,16 @@ IInnerCheck ==
     /\ IF nver[cur[1]] # it_nv
        THEN Fail /\ UNCHANGED keybuf
        ELSE IF rb = NONE
-       THEN keybuf' = <<cur[1]>> /\ ipc' = "root_read"
+       THEN keybuf' = <<cur[1]>> /\ ipc' = "inner_unlock"
        ELSE keybuf' = <<cur[1], rb>> /\ ipc' = "inner_check2"
     /\ UNCHANGED <<cur0, cur, it_rv, it_nv, lm_v, rb, nb1, saved, e>>
+
+\* No next child: after pop(), try_read_unlock() checks the node again.  A
+\* failure re-seeks, with keybuf_ already popped to the root's byte.
+IInnerUnlock ==
+    /\ ipc = "inner_unlock"
+    /\ IF nver[cur[1]] # it_nv THEN Fail ELSE ipc' = "root_read"
+    /\ UNCHANGED <<cur0, cur, it_rv, it_nv, lm_v, rb, nb1, keybuf, saved, e>>
 
 \* get_child()'s check(), push_leaf and the unlock check: done.
 IInnerCheck2 ==
@@ -283,7 +290,7 @@ IDone == ipc = "done" /\ wpc = "done" /\ UNCHANGED vars
 \* A next() that finished while the writer can still run: let it run.
 
 Iterator ==
-    (ISave \/ IInnerRead \/ IInnerCheck \/ IInnerCheck2 \/ IRootRead
+    (ISave \/ IInnerRead \/ IInnerCheck \/ IInnerUnlock \/ IInnerCheck2 \/ IRootRead
      \/ IRootCheck \/ IRootCheck2 \/ ILmLock \/ ILmRead \/ ILmCheck
      \/ ILmCheck2 \/ IReseek)
     /\ UNCHANGED wv
