@@ -88,12 +88,17 @@ VARIABLES
     wpc,
     w_kind,     \* "clear" or "insert"
     w_new,      \* insert: the child it leaves in the reader's slot
-    w_mid_bit   \* insert: the bit insert_at() shifts into the reader's slot
+    w_mid_bit,  \* insert: the bit insert_at() shifts into the reader's slot
+
+    \* History, for the reachability guard only
+    r_mid_insert, \* the bit was read while an insert was between its stores
+    fail_kind     \* w_kind when the re-check after the bit read failed
 
 vars == <<key_index, slot, bitmask, version, rpc, r_ver, r_found, r_child,
-          r_bitmask, wpc, w_kind, w_new, w_mid_bit>>
+          r_bitmask, wpc, w_kind, w_new, w_mid_bit, r_mid_insert, fail_kind>>
 
 wvars == <<wpc, w_kind, w_new, w_mid_bit>>
+hvars == <<r_mid_insert, fail_kind>>
 
 -----------------------------------------------------------------------------
 \* Initial states depend on VIS
@@ -113,6 +118,8 @@ Init ==
     /\ w_kind \in WriterKinds
     /\ w_new \in SlotKinds
     /\ w_mid_bit = FALSE
+    /\ r_mid_insert = FALSE
+    /\ fail_kind = "none"
 
 -----------------------------------------------------------------------------
 \* READER
@@ -123,6 +130,7 @@ RFind ==
     /\ r_ver' = version
     /\ r_found' = key_index
     /\ rpc' = "check_find"
+    /\ r_mid_insert' = FALSE /\ fail_kind' = "none"
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_child, r_bitmask>>
     /\ UNCHANGED wvars
 
@@ -134,6 +142,7 @@ RCheckFind ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RLoad ==
     /\ rpc = "load"
@@ -141,6 +150,7 @@ RLoad ==
     /\ rpc' = "validate"
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RValidate ==
     /\ rpc = "validate"
@@ -150,20 +160,23 @@ RValidate ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RDispatch ==
     /\ rpc = "dispatch"
     /\ IF VIS
        THEN \* Read bitmask, branch on it
             /\ r_bitmask' = bitmask
+            /\ r_mid_insert' = (wpc \in {"ins_shift_bits", "ins_set_bit"})
             /\ IF bitmask
                THEN rpc' = "vis_remove"
                ELSE rpc' = IF ReCheck THEN "check_child" ELSE "deref"
        ELSE \* No VIS — no unvalidated read, safe to dereference
             /\ r_bitmask' = FALSE
+            /\ r_mid_insert' = FALSE
             /\ rpc' = "deref"
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child>>
-    /\ UNCHANGED wvars
+    /\ UNCHANGED wvars /\ UNCHANGED fail_kind
 
 \* Guard: re-validate version before dereferencing child as pointer.
 \* Models: if (!node_critical_section.check()) return {};
@@ -171,10 +184,10 @@ RDispatch ==
 RCheckChild ==
     /\ rpc = "check_child"
     /\ IF version = r_ver /\ version % 2 = 0
-       THEN rpc' = "deref"
-       ELSE rpc' = "recheck_failed"
+       THEN rpc' = "deref" /\ UNCHANGED fail_kind
+       ELSE rpc' = "recheck_failed" /\ fail_kind' = w_kind
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
-                   r_bitmask>>
+                   r_bitmask, r_mid_insert>>
     /\ UNCHANGED wvars
 
 RDeref ==
@@ -183,6 +196,7 @@ RDeref ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 \* write_guard{std::move(node_critical_section)}: the upgrade succeeds only
 \* at the version step 1 read.
@@ -193,6 +207,7 @@ RVisRemove ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RVisDone ==
     /\ rpc = "vis_removed"
@@ -200,6 +215,7 @@ RVisDone ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RRestart ==
     /\ rpc \in {"restart", "recheck_failed"}
@@ -207,6 +223,7 @@ RRestart ==
     /\ UNCHANGED <<key_index, slot, bitmask, version, r_ver, r_found, r_child,
                    r_bitmask>>
     /\ UNCHANGED wvars
+    /\ UNCHANGED hvars
 
 RDone ==
     /\ rpc = "done"
@@ -229,6 +246,7 @@ WLock ==
     /\ wpc' = IF w_kind' = "clear" THEN "clear" ELSE "ins_children"
     /\ UNCHANGED <<key_index, slot, bitmask, rpc, r_ver, r_found, r_child,
                    r_bitmask>>
+    /\ UNCHANGED hvars
 
 WClear ==
     /\ wpc = "clear"
@@ -238,6 +256,7 @@ WClear ==
     /\ wpc' = "unlock"
     /\ UNCHANGED <<version, rpc, r_ver, r_found, r_child, r_bitmask,
                    w_kind, w_new, w_mid_bit>>
+    /\ UNCHANGED hvars
 
 \* Insert, store 1: the children move, leaving w_new in the reader's slot.
 WInsChildren ==
@@ -246,6 +265,7 @@ WInsChildren ==
     /\ wpc' = "ins_shift_bits"
     /\ UNCHANGED <<key_index, bitmask, version, rpc, r_ver, r_found, r_child,
                    r_bitmask, w_kind, w_new, w_mid_bit>>
+    /\ UNCHANGED hvars
 
 \* Insert, store 2: bitmask_base::insert_at() shifts the bits.
 WInsShiftBits ==
@@ -254,6 +274,7 @@ WInsShiftBits ==
     /\ wpc' = "ins_set_bit"
     /\ UNCHANGED <<key_index, slot, version, rpc, r_ver, r_found, r_child,
                    r_bitmask, w_kind, w_new, w_mid_bit>>
+    /\ UNCHANGED hvars
 
 \* Insert, store 3: the bit now matches the slot's content.
 WInsSetBit ==
@@ -262,6 +283,7 @@ WInsSetBit ==
     /\ wpc' = "unlock"
     /\ UNCHANGED <<key_index, slot, version, rpc, r_ver, r_found, r_child,
                    r_bitmask, w_kind, w_new, w_mid_bit>>
+    /\ UNCHANGED hvars
 
 WUnlock ==
     /\ wpc = "unlock"
@@ -269,6 +291,7 @@ WUnlock ==
     /\ wpc' = "idle"
     /\ UNCHANGED <<key_index, slot, bitmask, rpc, r_ver, r_found, r_child,
                    r_bitmask, w_kind, w_new, w_mid_bit>>
+    /\ UNCHANGED hvars
 
 -----------------------------------------------------------------------------
 Step ==
@@ -284,11 +307,14 @@ StateConstraint == version <= MaxVersion
 -----------------------------------------------------------------------------
 \* SAFETY
 
+\* Reachability guard, which OLCRemoveDescent_Reach.cfg must violate: the
+\* reader reads the value bit while an insert is between its slot and bit
+\* stores, and the re-check after that read (RCheckChild, not the earlier
+\* validate) then fails because of that insert.
+ReachInsertRestart ==
+    ~(rpc = "recheck_failed" /\ fail_kind = "insert" /\ r_mid_insert)
+
 \* Reader only dereferences when it loaded a real pointer.
-\* Reachability guard, which OLCRemoveDescent_Reach.cfg must violate: an
-\* the re-check after the value bit (RCheckChild, not the earlier validate)
-\* fails while an insert is in flight or after one.
-ReachInsertRestart == ~(rpc = "recheck_failed" /\ w_kind = "insert")
 
 NoDereferenceNonPointer ==
     rpc = "deref" => r_child = "PTR"
@@ -314,5 +340,7 @@ TypeOK ==
     /\ w_kind \in {"clear", "insert"}
     /\ w_new \in {"PTR", "VIS_ZERO"}
     /\ w_mid_bit \in {TRUE, FALSE}
+    /\ r_mid_insert \in {TRUE, FALSE}
+    /\ fail_kind \in {"none", "clear", "insert"}
 
 =============================================================================
