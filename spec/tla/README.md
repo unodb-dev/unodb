@@ -23,6 +23,7 @@ Formal models verifying the concurrency protocol for the OLC
 | 14    | OLCChainCutVsSplit      | Chain cut vs split of a node it uses |
 | 15    | OLCIterReseek           | Iterator re-seek after failed step   |
 | 16    | OLCCollapseSurvivorLock | Two cuts collapsing one I4           |
+| 17    | OLCIterScanCollapse     | Whole scan across a remove           |
 | H10   | OLCRemoveDescent        | Value bit vs pointer in remove       |
 
 Stage 13 models a descent at an inode's old depth while an I4 collapse or a
@@ -62,6 +63,13 @@ cut-point parent. It checks that both removes finish, under fairness, with
 the I4 below the root and at the root. Without the first rule the cuts
 deadlock; without either of the others they can restart each other
 forever.
+
+Stage 17 models a whole forward scan while a remove deletes one key: one
+that collapses a two-child I4 on the scan's stack into its survivor, or
+one that shifts the slots of a larger node in place. It checks that the
+scan returns keys in order, never a key removed before its `next()`
+began, and every key that was never removed. The bug demonstration drops
+the inode checks of a step and skips a key after a shift.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
