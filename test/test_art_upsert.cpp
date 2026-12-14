@@ -1527,11 +1527,11 @@ UNODB_TYPED_TEST(UpsertTest, UpsertVisPrefixSplit) {
 }
 
 // COV-2b: VIS concurrent restart — insert at dispatch byte holding VIS.
-// Exercises the remaining_key.size() != 1 restart path (olc_art.hpp try_insert
-// and try_upsert VIS branches).  Regression test for assertion failure in
-// UpsertConcurrencyTest/2.UpsertDisjoint on MSVC LLVM Debug.
-// The OLC path can transiently observe a VIS at an intermediate depth during
-// concurrent restructuring; the fix restarts instead of asserting.
+// Regression test for an assertion failure in
+// UpsertConcurrencyTest/2.UpsertDisjoint on MSVC LLVM Debug.  The OLC path can
+// transiently observe a VIS at an intermediate depth during concurrent
+// restructuring, so the try_insert and try_upsert VIS branches assert that one
+// key byte is left only after their node and parent version checks pass.
 UNODB_TYPED_TEST(UpsertConcurrencyTest, InsertAtVisSlotRestart) {
   // Only key_view + u64 (VIS) OLC types can hit this path.
   if constexpr (!std::is_same_v<typename TypeParam::value_type,

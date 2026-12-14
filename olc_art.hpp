@@ -85,6 +85,10 @@ inline sync_point sync_before_nonfull_chain_guard;
 /// observation point regardless of the lambda's return action.
 inline sync_point sync_after_upsert_dup_found;
 
+/// Sync point: fires in try_insert after it finds a packed value in the slot
+/// for the key byte and checks the node, before it checks the parent.
+inline sync_point sync_after_insert_dup_found;
+
 /// Sync point: fires in olc_db::match_key_prefix(), on every OLC descent and
 /// seek, after it reads an inode's key prefix length and before it compares the
 /// prefix with the key.
@@ -103,6 +107,11 @@ inline sync_point sync_in_upsert_erase_before_prefix_load;
 /// parent's check and before the node is read-locked.  Fires once per node on
 /// the path, the root first.
 inline sync_point sync_in_upsert_before_node_lock;
+
+/// Sync point: fires in try_insert at the top of each descent step, after the
+/// parent's check and before the node is read-locked.  Fires once per node on
+/// the path, the root first.
+inline sync_point sync_in_insert_before_node_lock;
 
 /// Sync point: fires in try_get after a node is read-locked and its parent's
 /// read lock is released, before the node's key prefix is read.  Fires once
@@ -2894,6 +2903,7 @@ olc_db<Key, Value, HeapTag>::try_insert(
   }
 
   while (true) {
+    detail::sync(detail::sync_in_insert_before_node_lock);
     auto node_critical_section = node_ptr_lock(node).try_read_lock();
     if (UNODB_DETAIL_UNLIKELY(node_critical_section.must_restart())) return {};
 
@@ -3120,13 +3130,15 @@ olc_db<Key, Value, HeapTag>::try_insert(
         // Validate version — inode may have been restructured since
         // add_or_choose_subtree returned.
         if (UNODB_DETAIL_UNLIKELY(!node_critical_section.check())) return {};
-        // VIS at this dispatch byte.  If remaining_key.size() != 1, a
-        // concurrent insert created a VIS here while we were descending
-        // with a longer key — restart.
-        if (UNODB_DETAIL_UNLIKELY(remaining_key.size() != 1)) return {};
+        detail::sync(detail::sync_after_insert_dup_found);
         // Packed value in slot — key already exists (duplicate).
         if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-          return {};  // LCOV_EXCL_LINE
+          return {};
+        // Keys are prefix-free, so once both checks have passed, one key byte
+        // is left: an I4 collapse or a prefix split that left the descent at
+        // this inode's old depth fails one of them.  Otherwise the key
+        // extends the stored one, a caller error.
+        UNODB_DETAIL_ASSERT(remaining_key.size() == 1);
         if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
           return {};  // LCOV_EXCL_LINE
         if (UNODB_DETAIL_UNLIKELY(cached_leaf != nullptr)) cached_leaf.reset();
@@ -3584,10 +3596,6 @@ olc_db<Key, Value, HeapTag>::try_upsert(
         // Validate version — inode may have been restructured since
         // add_or_choose_subtree returned.
         if (UNODB_DETAIL_UNLIKELY(!node_critical_section.check())) return {};
-        // VIS at this dispatch byte.  If remaining_key.size() != 1, a
-        // concurrent insert created a VIS here while we were descending
-        // with a longer key — restart.
-        if (UNODB_DETAIL_UNLIKELY(remaining_key.size() != 1)) return {};
         // VIS duplicate — unpack, call lambda, handle action.
         auto local = art_policy::unpack_value(child_in_parent->load());
         detail::sync(detail::sync_after_upsert_dup_found);
@@ -3600,6 +3608,9 @@ olc_db<Key, Value, HeapTag>::try_upsert(
         // old depth.  Validate the parent before fn sees what may be another
         // key's value, as the leaf duplicate arms do.
         if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.check())) return {};
+        // Once both checks have passed, a key with more than one byte left
+        // extends the stored one: a caller error.
+        UNODB_DETAIL_ASSERT(remaining_key.size() == 1);
         const auto action = fn(local);
         UNODB_DETAIL_DISABLE_MSVC_WARNING(6326)
         switch (action) {
