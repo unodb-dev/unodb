@@ -64,12 +64,12 @@ the I4 below the root and at the root. Without the first rule the cuts
 deadlock; without either of the others they can restart each other
 forever.
 
-Stage 17 models a whole forward scan while a remove deletes one key: one
-that collapses a two-child I4 on the scan's stack into its survivor, or
-one that shifts the slots of a larger node in place. It checks that the
-scan returns keys in order, never a key removed before its `next()`
-began, and every key that was never removed. The bug demonstration drops
-the inode checks of a step and skips a key after a shift.
+Stage 17 models a whole forward scan while a remove changes a node on
+the scan's stack: an in-place remove that shifts a node's later slots,
+or, with leaf nodes, the collapse of a two-child I4 into its survivor.
+It checks that the scan returns keys in order, never a key removed
+before its `next()` began, and every key that was never removed. Its bug
+demonstrations drop one check of a step and skip a key.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
