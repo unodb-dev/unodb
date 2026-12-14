@@ -79,6 +79,8 @@ run_stage "Stage 16: OLCCollapseSurvivorLock (I4 at the root)" OLCCollapseSurviv
 run_stage "Stage 16: root needs no SurvivorFirst" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_RootGrandparentFirst.cfg
 run_stage "Stage 17: OLCIterScanCollapse (packed values)" OLCIterScanCollapse.tla OLCIterScanCollapse.cfg
 run_stage "Stage 17: OLCIterScanCollapse (leaf nodes, collapse)" OLCIterScanCollapse.tla OLCIterScanCollapse_Leaf.cfg
+run_stage "Stage 18: OLCSeekRoot (try_seek root handshake)" OLCSeekRoot.tla OLCSeekRoot.cfg
+run_stage "Stage 18: OLCSeekRoot (second root check dropped)" OLCSeekRoot.tla OLCSeekRoot_NoRP2.cfg
 run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VIS.cfg
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
 echo
@@ -104,6 +106,7 @@ run_bugdemo "Stage 16: grandparent before survivor (livelock)" OLCCollapseSurviv
 run_bugdemo "Stage 17: scan step without C2" OLCIterScanCollapse.tla OLCIterScanCollapse_BugDemo.cfg
 run_bugdemo "Stage 17: scan step without C2 (leaf nodes)" OLCIterScanCollapse.tla OLCIterScanCollapse_Leaf_BugDemo.cfg
 run_bugdemo "Stage 17: scan step without C3" OLCIterScanCollapse.tla OLCIterScanCollapse_BugDemo_C3.cfg
+run_bugdemo "Stage 18: seek without its root-pointer checks" OLCSeekRoot.tla OLCSeekRoot_BugDemo.cfg
 run_bugdemo "H10: value bit read after last check" OLCRemoveDescent.tla OLCRemoveDescent_BugDemo.cfg
 echo
 echo "=== Reachability guards (each must be violated, or its config is vacuous) ==="
@@ -124,6 +127,8 @@ run_bugdemo "Stage 17: C2 restarts on shifted slots" OLCIterScanCollapse.tla OLC
 run_bugdemo "Stage 17: C2 restarts on shifted slots (leaf nodes)" OLCIterScanCollapse.tla OLCIterScanCollapse_Leaf_Reach.cfg
 run_bugdemo "Stage 17: C2 restarts on a shift of a min-size I4" OLCIterScanCollapse.tla OLCIterScanCollapse_ShiftB_Reach.cfg
 run_bugdemo "Stage 17: scan restarts on a collapsed I4" OLCIterScanCollapse.tla OLCIterScanCollapse_Collapse_Reach.cfg
+run_bugdemo "Stage 18: the second root check restarts a seek" OLCSeekRoot.tla OLCSeekRoot_Reach.cfg
+run_bugdemo "Stage 18: without it, the next check restarts it" OLCSeekRoot.tla OLCSeekRoot_NoRP2_Reach.cfg
 echo
 if [ $FAIL -eq 0 ]; then
 	echo -e "${GREEN}All stages passed!${NC}"
