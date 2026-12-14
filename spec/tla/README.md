@@ -24,6 +24,7 @@ Formal models verifying the concurrency protocol for the OLC
 | 15    | OLCIterReseek           | Iterator re-seek after failed step   |
 | 16    | OLCCollapseSurvivorLock | Two cuts collapsing one I4           |
 | 17    | OLCIterScanCollapse     | Whole scan across a remove           |
+| 18    | OLCSeekRoot             | try_seek root pointer handshake      |
 | H10   | OLCRemoveDescent        | Value bit vs pointer in remove       |
 
 Stage 13 models a descent at an inode's old depth while an I4 collapse or a
@@ -70,6 +71,14 @@ or, with leaf nodes, the collapse of a two-child I4 into its survivor.
 It checks that the scan returns keys in order, never a key removed
 before its `next()` began, and every key that was never removed. Its bug
 demonstrations drop one check of a step and skip a key.
+
+Stage 18 models how `try_seek` starts from the root pointer while a
+writer splits the root, collapses it into its child, or empties the
+tree. It checks that the seek acts only on the current root. The second
+root-pointer check, after the root node is locked, is redundant, as its
+TODO says: a later check catches the same changes. The bug
+demonstration drops both checks and acts on a root that a split
+replaced.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
