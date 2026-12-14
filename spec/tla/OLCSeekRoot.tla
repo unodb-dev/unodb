@@ -31,26 +31,37 @@
 \*               live, at a new version.
 \*   "grow":     an insert into a full root: R is replaced by a larger node
 \*               and obsoleted.
-\*   "collapse": a remove that leaves the I4 root with one child (collapse_i4
-\*               with no slot, and try_chain_cut's root cases): R obsoleted.
+\*   "collapse": a remove that leaves the I4 root with one child, or a chain
+\*               cut whose cut-point parent is the root: under the root
+\*               pointer lock (try_chain_cut's lock_root_pointer_to_stk0),
+\*               collapse_i4 with no slot sets root and obsoletes R, or the
+\*               cut sets root = nullptr or a shrunk replacement and
+\*               obsoletes the chain.  R is obsoleted in each.
 \*   "empty":    a remove of the last key: root = nullptr, R obsoleted.
 \* With RootIsLeaf the root is a leaf and "split" is an insert into a
 \* one-key tree: a new I4 above the leaf, which stays live.  A leaf root has
 \* only the "exit" path (the leaf path's try_read_unlock).
 \*
+\* Only the first loop iteration, where the parent is the root pointer, is
+\* modeled; below it the parent is an inode (Stages 13 and 14).  The
+\* empty-key_view shortcut skips the node lock and hands over to
+\* try_left_most_traversal(), whose entry check covers it.
+\*
 \* Safety, ActsOnRoot: a node the seek acts on (returns from, or descends
 \* from on the "down" path) was the root when the seek read-locked it.
-\* After that, a change of the root moves the node's own version or the
-\* root pointer's, which the later checks catch.  A node that was already
+\* It is a property at the node lock: a change of the root after the lock
+\* moves the node's own version, which the descent's node checks catch
+\* (not modeled here; Stage 13).  A node that was already
 \* pushed down by a split when it was locked is live, so its own checks
 \* pass, and the descent reads its cut prefix at depth 0: Stage 13's
 \* stale-depth read, which misses the split's new key.
 \*
-\* OLCSeekRoot.cfg and OLCSeekRoot_Leaf.cfg pass.  OLCSeekRoot_BugDemo.cfg
+\* OLCSeekRoot.cfg (416 distinct states) and OLCSeekRoot_Leaf.cfg (217)
+\* pass.  OLCSeekRoot_BugDemo.cfg
 \* drops RP2, as the TODO proposes, and SHOULD violate ActsOnRoot: a split
 \* between RP1 and the node lock leaves R live, its read lock succeeds, and
 \* the "down" path uses it.  OLCSeekRoot_Leaf_NoRP2.cfg drops RP2 for a leaf
-\* root and passes: there RX is enough.  OLCSeekRoot_Reach.cfg SHOULD
+\* root and passes (168): there RX is enough.  OLCSeekRoot_Reach.cfg SHOULD
 \* violate ReachRP2Restart: RP2 restarts that seek.  A grow, a collapse or
 \* an emptied tree is caught at the node lock (R is obsolete).
 
