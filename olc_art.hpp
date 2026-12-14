@@ -4575,8 +4575,12 @@ bool olc_db<Key, Value, HeapTag>::iterator::try_seek(art_key_type search_key,
     auto node_critical_section = node_ptr_lock(node).try_read_lock();
     if (UNODB_DETAIL_UNLIKELY(node_critical_section.must_restart()))
       return false;  // LCOV_EXCL_LINE
-    // TODO(thompsonbry) Should be redundant.  Checked before entering
-    // the while() loop and at the bottom of the while() loop.
+    // Required, although the parent was checked before the loop: on the
+    // first iteration the parent is the root pointer, and the path that
+    // descends to a child checks only the node before the move below, so
+    // this is the only root-pointer check after the node lock.  Without it
+    // a seek can descend from a root that a prefix split pushed down
+    // (spec/tla/OLCSeekRoot.tla, Stage 18).
     if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.check())) return false;
     // Note: We DO NOT unlock the parent_critical_section here.  It is
     // done below along all code paths.
