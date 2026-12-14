@@ -73,12 +73,13 @@ before its `next()` began, and every key that was never removed. Its bug
 demonstrations drop one check of a step and skip a key.
 
 Stage 18 models how `try_seek` starts from the root pointer while a
-writer splits the root, collapses it into its child, or empties the
-tree. It checks that the seek acts only on the current root. The second
-root-pointer check, after the root node is locked, is redundant, as its
-TODO says: a later check catches the same changes. The bug
-demonstration drops both checks and acts on a root that a split
-replaced.
+writer splits, grows, collapses or empties the root. It checks that the
+seek acts only on a node that was the root when it locked it. The second
+root-pointer check, after the root node is locked, is required, despite
+its TODO: on the path that descends to a child the root pointer is not
+checked again, so without it a seek can descend from a root that a split
+pushed down. The bug demonstration drops that check. For a leaf root the
+check is redundant.
 
 H10 models a remove descent that reads a child's value bit after its check,
 against a concurrent remove or an insert that rewrites the slot and its bit
