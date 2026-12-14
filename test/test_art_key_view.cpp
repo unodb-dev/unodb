@@ -539,6 +539,22 @@ UNODB_TYPED_TEST(ARTKeyViewCorrectnessTest, CompoundKeyGetMissing) {
   verifier.check_present_values();
 }
 
+/// Remove a key that extends a stored key whose leaf sits directly in the root
+/// inode4's slot.  The keyless leaf stores no key to compare with, so remove()
+/// must tell the two apart by the key's remaining length.
+UNODB_TYPED_TEST(ARTKeyViewCorrectnessTest,
+                 RemoveRejectsStrictSupersetOfLeafKey) {
+  unodb::test::tree_verifier<TypeParam> verifier;
+  unodb::key_encoder enc;
+
+  verifier.insert(unodb::test_data::make_short_key(enc, 0x10),
+                  unodb::test_data::test_values[0]);
+  verifier.insert(unodb::test_data::make_short_key(enc, 0x20),
+                  unodb::test_data::test_values[1]);
+  UNODB_ASSERT_FALSE(verifier.get_db().remove(make_key(enc, 0x10, 1)));
+  verifier.check_present_values();
+}
+
 #ifdef UNODB_DETAIL_WITH_STATS
 
 // Key construction helpers used only by the stats tests below.

@@ -1111,6 +1111,24 @@ UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
           unodb::test_data::chain_key_filler_byte, 3));
 }
 
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// key_a_last_byte and a sibling short_inode_key(chain_key_filler_byte), so
+/// that S is not a chain node and its old-depth walk reaches the sibling's
+/// keyless leaf or packed value with key bytes left over: the reject exit's
+/// unlock of R restarts it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit, SplitInodeBelowInodeRejectRestarts) {
+  constexpr auto sib_bytes =
+      short_inode_key(unodb::test_data::chain_key_filler_byte);
+  const std::array sibs{unodb::key_view{sib_bytes}};
+  // T1's park at R, then its retry's reads below R and below the I4 that T2's
+  // split installed.  With keyless leaves, T1's old-depth walk also reads the
+  // sibling's leaf, and its retry key_a's.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 3 + (2 * keyless_leaf_read_hits_v<TypeParam>),
+          sibs));
+}
+
 // ===================================================================
 // Remove descent vs. an insert into a chain I4 whose only child is a packed
 // value.  The descent loads the child and checks the node, then reads whether
@@ -3306,18 +3324,21 @@ UNODB_TEST(OLCKeyEndsInPrefix, RemoveMisses) {
 
 #ifndef NDEBUG
 
+/// The bytes of short_key_c: 07 00 09.
+constexpr std::array short_key_c_bytes{std::byte{0x07}, std::byte{0x00},
+                                       std::byte{0x09}};
+/// A key that T2 inserts into the I4 of insert_short_key_pair()'s tree.
+constexpr unodb::key_view short_key_c{short_key_c_bytes};
+
 /// In insert_short_key_pair()'s tree, run remove(\a key) parked at its first
-/// sync_before_prefix_load hit, at the I4, while T2 inserts 07 00 09.  T2
+/// sync_before_prefix_load hit, at the I4, while T2 inserts short_key_c.  T2
 /// write-locks the I4 but only read-locks the root pointer, so the remove's
 /// unlock of the root pointer succeeds and that of the I4 fails.  Check that
 /// the remove misses after one restart, that T2 inserted, and that every key
 /// keeps its own value.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
 void assert_remove_restarts_on_node_write(unodb::key_view key) {
-  // short_key_a's, short_key_b's and t2_key's values.
+  // short_key_a's, short_key_b's and short_key_c's values.
   constexpr auto vals = distinct_values<3>();
-  constexpr std::array t2_key_bytes{std::byte{0x07}, std::byte{0x00},
-                                    std::byte{0x09}};
-  const unodb::key_view t2_key{t2_key_bytes};
 
   short_collapse_db db;
   UNODB_ASSERT_NO_FATAL_FAILURE(insert_short_key_pair(db, vals));
@@ -3326,7 +3347,7 @@ void assert_remove_restarts_on_node_write(unodb::key_view key) {
   bool inserted = false;
   const auto hits = run_parked_interleaving(
       unodb::detail::sync_before_prefix_load, [&] { removed = db.remove(key); },
-      [&] { inserted = db.insert(t2_key, vals[2]); });
+      [&] { inserted = db.insert(short_key_c, vals[2]); });
   // T1's park at the I4, T2's insert passing the I4, and T1's retry after its
   // unlock of the I4 fails.
   UNODB_ASSERT_EQ(3U, hits);
@@ -3335,7 +3356,7 @@ void assert_remove_restarts_on_node_write(unodb::key_view key) {
 
   ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_a, vals[0]);
   ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_b, vals[1]);
-  ASSERT_VALUE_FOR_KEY(short_collapse_db, db, t2_key, vals[2]);
+  ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_c, vals[2]);
 }
 
 /// assert_remove_restarts_on_node_write() with a key that ends inside the
@@ -3352,6 +3373,28 @@ UNODB_TEST(OLCPrefixMismatch, RemoveRestartsOnNodeWrite) {
                                       std::byte{0x07}};
   UNODB_ASSERT_NO_FATAL_FAILURE(
       assert_remove_restarts_on_node_write(unodb::key_view{mismatch_bytes}));
+}
+
+/// Fixture of the OLC tests of a remove of a key that extends a stored key.
+template <class Db>
+class OLCKeyExtendsStoredKey : public ::testing::Test {};
+
+UNODB_TYPED_TEST_SUITE(OLCKeyExtendsStoredKey, OLCKeyViewTypes)
+
+/// As assert_remove_restarts_on_node_write(), but remove 07 00 07 01, which
+/// extends short_key_a, parked before the remove reads short_key_a's keyless
+/// leaf or value bit, so that the reject exit's unlock of the I4 restarts it.
+UNODB_TYPED_TEST(OLCKeyExtendsStoredKey, RemoveRestartsOnNodeWrite) {
+  constexpr std::array extending_bytes{std::byte{0x07}, std::byte{0x00},
+                                       std::byte{0x07}, std::byte{0x01}};
+  constexpr std::array stored_keys{short_key_a, short_key_b};
+  // T1's park and its retry: T2's insert never reaches the point.
+  UNODB_ASSERT_NO_FATAL_FAILURE(assert_remove_keeps_other_keys<TypeParam>(
+      has_leaf_nodes_v<TypeParam>
+          ? unodb::detail::sync_before_remove_child_read
+          : unodb::detail::sync_before_remove_value_bit_read,
+      2, unodb::key_view{extending_bytes}, stored_keys, short_key_c,
+      t2_action::insert, nullptr, t1_key_kind::absent));
 }
 
 #endif  // NDEBUG
@@ -3565,8 +3608,8 @@ UNODB_TEST(OLCKeyEndsInPrefixDeathTest, WriteOfStrictPrefixKeyDiesValueInSlot) {
 // RT tests: verify remove_or_choose_subtree OLC guards under
 // concurrent modification.  These validate that the version checks
 // inside remove_or_choose_subtree correctly detect concurrent
-// mutations — the precondition for making matches() unconditional
-// for keyless key_view leaves.
+// mutations, which a keyless leaf's leaf_key_mismatch() answer relies
+// on.
 //
 // Sync point: sync_before_remove_write_guard fires after leaf match
 // confirmed and is_min_size read, before write guard acquisition.
