@@ -3437,7 +3437,8 @@ olc_db<Key, Value, HeapTag>::try_upsert(
 
     if (shared_prefix_length < key_prefix_length) {
       // Key absent — prefix mismatch means we need to split.
-      if constexpr (art_policy::full_key_in_inode_path) {
+      if constexpr (art_policy::full_key_in_inode_path ||
+                    art_policy::has_heap) {
         const auto chain_start =
             static_cast<tree_depth_type>(depth + shared_prefix_length + 1);
         if (chain_start < k.size()) {
@@ -3506,12 +3507,9 @@ olc_db<Key, Value, HeapTag>::try_upsert(
         if (UNODB_DETAIL_UNLIKELY(node_guard.must_restart())) return {};
 
         if constexpr (art_policy::can_eliminate_leaf) {
-          // LCOV_EXCL_START — dead: can_eliminate_leaf requires
-          // full_key_in_inode_path, but this else branch implies !full_key.
           new_node->init(node, shared_prefix_length, depth,
                          art_policy::pack_value(v),
                          remaining_key[shared_prefix_length]);
-          // LCOV_EXCL_STOP
         } else {
           new_node->init(node, shared_prefix_length, depth,
                          std::move(cached_leaf),
