@@ -34,6 +34,10 @@ survivor lock, the single-load prefix read, the check for a key that ends
 inside a prefix, an upsert's parent recheck, and the chain remove's check
 of a chain run's parent when it hands that parent's lock over; each has a
 `OLCPrefixRewrite_BugDemo_*.cfg` that drops it and violates an invariant.
+Its upsert reader also stands for `try_insert` and `try_upsert` finding a
+value in the slot with more than one key byte left after their node check
+passes: with prefix-free keys, that happens only at an inode's old depth,
+where their parent check restarts them.
 
 Stage 14 models `try_chain_cut` while an insert splits the prefix of a node
 the cut relies on, which moves that node without obsoleting it and installs
