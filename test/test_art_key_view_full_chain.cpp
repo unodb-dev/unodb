@@ -2834,7 +2834,7 @@ UNODB_TYPED_TEST(ARTKeyViewFullChainTest, ScanFromEmptyKeyReverse) {
 }
 
 // -------------------------------------------------------------------
-// Group 16: VIS get must reject strict-superset keys
+// Group 16: VIS get and remove must reject strict-superset keys
 // -------------------------------------------------------------------
 
 /// Insert a short (1-byte) key packed as VIS, then query with a longer key
@@ -2859,6 +2859,22 @@ UNODB_TYPED_TEST(ARTKeyViewFullChainTest, GetRejectsStrictSupersetOfVISKey) {
   // Also test with make_long_key (even longer extension).
   UNODB_ASSERT_FALSE(
       TypeParam::key_found(db.get(make_long_key(enc, 0x10, 1, 0xFF))));
+}
+
+/// Insert two short keys packed as VIS under the root inode4, then remove a
+/// longer key that shares the first one's dispatch byte.  remove() must return
+/// false, and both short keys must keep their values.
+UNODB_TYPED_TEST(ARTKeyViewFullChainTest, RemoveRejectsStrictSupersetOfVISKey) {
+  unodb::test::tree_verifier<TypeParam> verifier;
+  unodb::key_encoder enc;
+
+  verifier.insert(make_short_key(enc, 0x10),
+                  unodb::test::get_test_value<TypeParam>(0));
+  verifier.insert(make_short_key(enc, 0x20),
+                  unodb::test::get_test_value<TypeParam>(1));
+
+  UNODB_ASSERT_FALSE(verifier.get_db().remove(make_key(enc, 0x10, 1)));
+  verifier.check_present_values();
 }
 
 // -------------------------------------------------------------------

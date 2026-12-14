@@ -65,6 +65,11 @@ inline sync_point sync_before_remove_root_read;
 /// removal.
 inline sync_point sync_before_remove_child_read;
 
+/// Sync point: fires in remove_or_choose_subtree after it has loaded the child
+/// and checked the node, before it reads whether the child's slot holds a
+/// packed value.
+inline sync_point sync_before_remove_value_bit_read;
+
 /// Sync point: fires in try_remove_key_view's chain-I4 branch after it has
 /// loaded the child and checked the node, before it reads whether the child's
 /// slot holds a packed value.
@@ -1610,6 +1615,7 @@ struct olc_impl_helpers {
 
   UNODB_DETAIL_RESTORE_GCC_10_WARNINGS()
 
+  /// \param remaining_key The key's bytes from \a inode's dispatch byte on.
   /// \param captured_ver Version observed by the upsert lambda.
   ///   Default (0) means no CAS check — used by plain remove().
   ///   Note: version 0 is a valid lock state (newly-created inode, never
@@ -1618,7 +1624,7 @@ struct olc_impl_helpers {
   ///   version validation (must_restart).
   template <typename Key, typename Value, typename HeapTag, class INode>
   [[nodiscard]] static std::optional<bool> remove_or_choose_subtree(
-      INode& inode, std::byte key_byte, basic_art_key<Key> k,
+      INode& inode, basic_art_key<Key> remaining_key, basic_art_key<Key> k,
       olc_db<Key, Value, HeapTag>& db_instance,
       optimistic_lock::read_critical_section& parent_critical_section,
       optimistic_lock::read_critical_section& node_critical_section,
@@ -1627,6 +1633,25 @@ struct olc_impl_helpers {
       optimistic_lock::read_critical_section* child_critical_section,
       node_type* child_type, olc_node_ptr* child,
       std::optional<version_tag_type> captured_ver = std::nullopt);
+
+  /// Whether \a leaf, found for \a remaining_key's first byte, does not hold
+  /// the key \a k, given that the descent reached \a leaf at \a k's depth.  A
+  /// keyless leaf has no key to compare: a key with bytes left past that one
+  /// extends the stored key.  At a depth that a prefix split or an I4 collapse
+  /// made stale, a keyless leaf's answer can be wrong either way; the caller's
+  /// later parent unlock or write lock restarts such a descent.
+  template <typename Key, typename Value, typename HeapTag>
+  [[nodiscard]] static constexpr bool leaf_key_mismatch(
+      [[maybe_unused]] const olc_leaf_type<Key, Value>* leaf,
+      [[maybe_unused]] basic_art_key<Key> remaining_key,
+      [[maybe_unused]] basic_art_key<Key> k) noexcept {
+    if constexpr (olc_art_policy<Key, Value,
+                                 HeapTag>::can_eliminate_key_in_leaf) {
+      return remaining_key.size() != 1;
+    } else {
+      return !leaf->matches(k);
+    }
+  }
 
   olc_impl_helpers() = delete;
 };
@@ -2349,7 +2374,7 @@ UNODB_DETAIL_DISABLE_MSVC_WARNING(26460)
 template <typename Key, typename Value, typename HeapTag, class INode>
 // cppcheck-suppress missingReturn
 [[nodiscard]] std::optional<bool> olc_impl_helpers::remove_or_choose_subtree(
-    INode& inode, std::byte key_byte, basic_art_key<Key> k,
+    INode& inode, basic_art_key<Key> remaining_key, basic_art_key<Key> k,
     olc_db<Key, Value, HeapTag>& db_instance,
     optimistic_lock::read_critical_section& parent_critical_section,
     optimistic_lock::read_critical_section& node_critical_section,
@@ -2358,7 +2383,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
     optimistic_lock::read_critical_section* child_critical_section,
     node_type* child_type, olc_node_ptr* child,
     std::optional<version_tag_type> captured_ver) {
-  const auto [child_i, found_child]{inode.find_child(key_byte)};
+  const auto [child_i, found_child]{inode.find_child(remaining_key[0])};
 
   if (found_child == nullptr) {
     if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
@@ -2374,7 +2399,19 @@ template <typename Key, typename Value, typename HeapTag, class INode>
   if (UNODB_DETAIL_UNLIKELY(!node_critical_section.check())) return {};
 
   if constexpr (olc_art_policy<Key, Value, HeapTag>::can_eliminate_leaf) {
+    detail::sync(detail::sync_before_remove_value_bit_read);
     if (inode.is_value_in_slot(child_i)) {
+      // A key with bytes left past this packed value is not stored: it extends
+      // the stored key.  The descent also gets here with a stored key if a
+      // prefix split or an I4 collapse left it at this node's old depth; each
+      // writes or obsoletes the parent, so the parent's unlock restarts it.
+      if (remaining_key.size() != 1) {
+        if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
+          return {};
+        if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
+          return {};
+        return false;
+      }
       *child_in_parent = nullptr;
       const auto is_node_min_size{inode.is_min_size()};
       detail::sync(detail::sync_before_remove_write_guard);
@@ -2454,11 +2491,11 @@ template <typename Key, typename Value, typename HeapTag, class INode>
     UNODB_DETAIL_CANNOT_HAPPEN();  // LCOV_EXCL_LINE
   } else {
     const auto* const leaf{child->ptr<olc_leaf_type<Key, Value>*>()};
-    if (!leaf->matches(k)) {
+    if (leaf_key_mismatch<Key, Value, HeapTag>(leaf, remaining_key, k)) {
       if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-        return {};  // LCOV_EXCL_LINE
+        return {};
       if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
-        return {};  // LCOV_EXCL_LINE
+        return {};
       if (UNODB_DETAIL_UNLIKELY(!child_critical_section->try_read_unlock()))
         return {};  // LCOV_EXCL_LINE
 
@@ -3834,7 +3871,7 @@ olc_db<Key, Value, HeapTag>::try_upsert_erase(art_key_type k,
 
       const auto opt_remove_result{
           inode->template remove_or_choose_subtree<std::optional<bool>>(
-              node_type, remaining_key[0], k, *this, parent_critical_section,
+              node_type, remaining_key, k, *this, parent_critical_section,
               node_critical_section, node_in_parent, &child_in_parent,
               &child_critical_section, &child_type, &child, captured_ver)};
 
@@ -4051,14 +4088,8 @@ olc_db<Key, Value, HeapTag>::try_remove_key_view(
         UNODB_DETAIL_DISABLE_MSVC_WARNING(26462)
         const auto* const leaf{cv.template ptr<leaf_type*>()};
         UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
-        const bool mismatch = [&]() {
-          if constexpr (art_policy::can_eliminate_key_in_leaf) {
-            return remaining_key.size() != 1;
-          } else {
-            return !leaf->matches(k);  // LCOV_EXCL_LINE
-          }
-        }();
-        if (mismatch) {
+        if (detail::olc_impl_helpers::leaf_key_mismatch<Key, Value, HeapTag>(
+                leaf, remaining_key, k)) {
           if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
             return {};
           if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
@@ -4129,7 +4160,7 @@ olc_db<Key, Value, HeapTag>::try_remove_key_view(
 
     const auto opt_remove_result{
         inode->template remove_or_choose_subtree<std::optional<bool>>(
-            node_type, remaining_key[0], k, *this, parent_critical_section,
+            node_type, remaining_key, k, *this, parent_critical_section,
             node_critical_section, node_in_parent, &child_in_parent,
             &child_critical_section, &child_type, &child, captured_ver)};
 
@@ -4248,7 +4279,7 @@ olc_db<Key, Value, HeapTag>::try_remove_fixed_width_key(art_key_type k) {
 
     const auto opt_remove_result{
         inode->template remove_or_choose_subtree<std::optional<bool>>(
-            node_type, remaining_key[0], k, *this, parent_critical_section,
+            node_type, remaining_key, k, *this, parent_critical_section,
             node_critical_section, node_in_parent, &child_in_parent,
             &child_critical_section, &child_type, &child)};
 
