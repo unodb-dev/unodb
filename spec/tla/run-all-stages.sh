@@ -122,6 +122,7 @@ run_bugdemo "Stage 15: prior() re-seeks" OLCIterReseek.tla OLCIterReseek_Prior_R
 run_bugdemo "Stage 16: a cut restarts without waiting" OLCCollapseSurvivorLock.tla OLCCollapseSurvivorLock_Reach.cfg
 run_bugdemo "Stage 17: C2 restarts on shifted slots" OLCIterScanCollapse.tla OLCIterScanCollapse_Reach.cfg
 run_bugdemo "Stage 17: C2 restarts on shifted slots (leaf nodes)" OLCIterScanCollapse.tla OLCIterScanCollapse_Leaf_Reach.cfg
+run_bugdemo "Stage 17: C2 restarts on a shift of a min-size I4" OLCIterScanCollapse.tla OLCIterScanCollapse_ShiftB_Reach.cfg
 run_bugdemo "Stage 17: scan restarts on a collapsed I4" OLCIterScanCollapse.tla OLCIterScanCollapse_Collapse_Reach.cfg
 echo
 if [ $FAIL -eq 0 ]; then

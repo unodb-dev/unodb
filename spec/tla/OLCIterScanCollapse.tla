@@ -60,7 +60,7 @@
 \* shapes) and _BugDemo_C3.cfg (drop C3, packed values) SHOULD violate
 \* Complete: a stale slot count or child sends the scan past a key.  Each
 \* *_Reach.cfg SHOULD violate its guard: a C2 restart after a shift
-\* (_Reach, _Leaf_Reach) and, with leaf nodes, a restart with the
+\* (_Reach, _Leaf_Reach; in B, _ShiftB_Reach) and, with leaf nodes, a restart with the
 \* collapsed B on the stack (_Collapse_Reach).
 \*
 \* Not exercised: dropping CP1, CP2 or CI alone violates nothing here: one
@@ -346,6 +346,12 @@ ReachShiftRestart ==
 \* descent's child:
 ReachCollapseRestart ==
     ~(ipc = "reseek" /\ gone /\ Collapse
-      /\ (\E i \in 1..Len(stack) : stack[i].n = "B"))
+      /\ ((\E i \in 1..Len(stack) : stack[i].n = "B")
+          \/ (ch = "B" /\ why = "lm_lock")))
+
+\* With packed values, a C2 restart after a shift of the min-size I4 B,
+\* which the D3 arm removes from in place:
+ReachShiftBRestart ==
+    ~(ipc = "reseek" /\ why = "c2" /\ gone /\ ParentOf(victim) = "B")
 
 =============================================================================
