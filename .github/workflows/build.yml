@@ -414,7 +414,7 @@ jobs:
 
       - name: Set up dependencies for macOS (common)
         run: |
-          brew install boost include-what-you-use python-setuptools
+          brew install --overwrite boost include-what-you-use python-setuptools
         if: runner.os == 'macOS'
 
       - name: Set up dependencies for macOS (cppcheck)
