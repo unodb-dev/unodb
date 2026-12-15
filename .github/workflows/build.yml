@@ -414,8 +414,14 @@ jobs:
 
       - name: Set up dependencies for macOS (common)
         run: |
-          brew install --overwrite boost include-what-you-use python-setuptools
+          brew install --overwrite boost python-setuptools
         if: runner.os == 'macOS'
+
+      # Homebrew publishes no Intel macOS bottles, and include-what-you-use
+      # would build LLVM from source there, so only Apple Silicon runs it.
+      - name: Set up include-what-you-use for macOS (Apple Silicon)
+        run: brew install --overwrite include-what-you-use
+        if: runner.os == 'macOS' && runner.arch == 'ARM64'
 
       - name: Set up dependencies for macOS (cppcheck)
         run: brew install cppcheck
@@ -470,9 +476,13 @@ jobs:
             export CC=clang
             export CXX=clang++
           fi
+          IWYU=ON
+          if [[ $RUNNER_OS == "macOS" && $RUNNER_ARCH == "X64" ]]; then
+            IWYU=OFF
+          fi
           set +e
           cmake -B build "$GITHUB_WORKSPACE" "$CBT" -DSTANDALONE=ON \
-              -DMAINTAINER_MODE=ON -DIWYU=ON \
+              -DMAINTAINER_MODE=ON "-DIWYU=${IWYU}" \
               "-DSANITIZE_ADDRESS=${SANITIZE_ADDRESS}" \
               "-DSANITIZE_THREAD=${SANITIZE_THREAD}" \
               "-DSANITIZE_UB=${SANITIZE_UB}" \
