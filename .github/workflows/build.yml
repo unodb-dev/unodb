@@ -436,6 +436,19 @@ jobs:
           echo "BOOST_ROOT=$RUNNER_TEMP/boost_1_92_0" >> "$GITHUB_ENV"
         if: runner.os == 'macOS' && runner.arch == 'X64'
 
+      # Intel builds cppcheck from source, with Python as a build dependency,
+      # and that Python cannot link over the runner image's bin/idle3.*.
+      # brew install --overwrite does not reach dependencies, so install the
+      # Python on request first.
+      - name: Set up cppcheck's build Python for macOS (Intel)
+        run: |
+          python_formula="$(brew info --json=v2 cppcheck \
+            | jq -r '.formulae[0].build_dependencies[]
+                     | select(startswith("python@"))')"
+          brew install --overwrite "${python_formula}"
+        if: >-
+          runner.os == 'macOS' && runner.arch == 'X64' && env.CPPCHECK == 'ON'
+
       - name: Set up dependencies for macOS (cppcheck)
         run: brew install cppcheck
         if: runner.os == 'macOS' && env.CPPCHECK == 'ON'
