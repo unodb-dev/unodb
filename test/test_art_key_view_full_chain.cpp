@@ -2840,21 +2840,18 @@ UNODB_TYPED_TEST(ARTKeyViewFullChainTest, ScanFromEmptyKeyReverse) {
 /// Insert a short (1-byte) key packed as VIS, then query with a longer key
 /// that shares the same dispatch byte.  get() must return not-found.
 UNODB_TYPED_TEST(ARTKeyViewFullChainTest, GetRejectsStrictSupersetOfVISKey) {
-  std::optional<TypeParam> db_opt;
-  this->make_db(db_opt);
-  UNODB_DETAIL_DISABLE_MSVC_WARNING(26830)
-  auto& db = *db_opt;  // NOLINT(bugprone-unchecked-optional-access)
-  UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
+  unodb::test::tree_verifier<TypeParam> verifier;
   unodb::key_encoder enc;
-  constexpr auto val = unodb::test::get_test_value<TypeParam>(0);
 
   // Insert two short keys so the root is an inode4 with VIS entries.
-  UNODB_ASSERT_TRUE(this->do_insert(db, make_short_key(enc, 0x10), val));
-  UNODB_ASSERT_TRUE(this->do_insert(db, make_short_key(enc, 0x20), val));
+  verifier.insert(make_short_key(enc, 0x10),
+                  unodb::test::get_test_value<TypeParam>(0));
+  verifier.insert(make_short_key(enc, 0x20),
+                  unodb::test::get_test_value<TypeParam>(1));
+  // get with the exact short keys must return their values.
+  verifier.check_present_values();
 
-  // get with the exact short key must succeed.
-  UNODB_ASSERT_TRUE(TypeParam::key_found(db.get(make_short_key(enc, 0x10))));
-
+  auto& db = verifier.get_db();
   // get with a longer key sharing the same first byte must fail.
   UNODB_ASSERT_FALSE(TypeParam::key_found(db.get(make_key(enc, 0x10, 1))));
   UNODB_ASSERT_FALSE(TypeParam::key_found(db.get(make_key(enc, 0x10, 99))));
