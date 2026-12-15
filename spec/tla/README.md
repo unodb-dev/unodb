@@ -71,7 +71,8 @@ the scan's stack: an in-place remove that shifts a node's later slots,
 or, with leaf nodes, the collapse of a two-child I4 into its survivor.
 It checks that the scan returns keys in order, never a key removed
 before its `next()` began, and every key that was never removed. Its bug
-demonstrations drop one check of a step and skip a key.
+demonstrations each drop one group of checks of a step (a check and the
+unlock check that follows it) and skip a key.
 
 Stage 18 models how `try_seek` starts from the root pointer while a
 writer splits, grows, collapses or empties the root. It checks that the
