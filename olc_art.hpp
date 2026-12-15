@@ -2362,7 +2362,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
 
   if (found_child == nullptr) {
     if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-      return {};  // LCOV_EXCL_LINE
+      return {};
     if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
       return {};  // LCOV_EXCL_LINE
 
@@ -2387,7 +2387,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
 
       if (UNODB_DETAIL_LIKELY(!is_node_min_size)) {
         if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-          return {};  // LCOV_EXCL_LINE
+          return {};
         const optimistic_lock::write_guard node_guard{
             std::move(node_critical_section)};
         if (UNODB_DETAIL_UNLIKELY(node_guard.must_restart())) return {};
@@ -2397,7 +2397,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
         // Min-size I4 with packed value — don't collapse for now (D3).
         // Just remove the child, leaving I4 with 1 child.
         if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-          return {};  // LCOV_EXCL_LINE
+          return {};
         const optimistic_lock::write_guard node_guard{
             std::move(node_critical_section)};
         if (UNODB_DETAIL_UNLIKELY(node_guard.must_restart())) return {};
@@ -2444,7 +2444,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
   if (*child_type != node_type::LEAF) {
     *child_in_parent = found_child;
     if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-      return {};  // LCOV_EXCL_LINE
+      return {};
     return true;
   }
 
@@ -2477,7 +2477,7 @@ template <typename Key, typename Value, typename HeapTag, class INode>
 
     if (UNODB_DETAIL_LIKELY(!is_node_min_size)) {
       if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-        return {};  // LCOV_EXCL_LINE
+        return {};
 
       const optimistic_lock::write_guard node_guard{
           std::move(node_critical_section)};
@@ -4001,15 +4001,16 @@ olc_db<Key, Value, HeapTag>::try_remove_key_view(
     if (node_type == node_type::I4 && inode->get_children_count() == 1) {
       const auto [ci, cp]{inode->find_child(node_type, remaining_key[0])};
       if (cp == nullptr) {
-        // LCOV_EXCL_START — single-child I4: if the prefix matched,
-        // the dispatch byte is determined by the shared key bytes, so
-        // find_child always succeeds.  nullptr only via concurrent race.
+        // A key whose dispatch byte has no child here is not stored.  The
+        // descent also gets here with a stored key if an I4 collapse or a
+        // prefix split left it at this node's old depth.  Neither obsoletes the
+        // node, but each obsoletes or writes its parent, so the parent's unlock
+        // restarts the descent.
         if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
           return {};
         if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
-          return {};
+          return {};  // LCOV_EXCL_LINE
         return false;
-        // LCOV_EXCL_STOP
       }
       const auto cv{cp->load()};
       if (UNODB_DETAIL_UNLIKELY(!node_critical_section.check())) return {};
@@ -4021,7 +4022,7 @@ olc_db<Key, Value, HeapTag>::try_remove_key_view(
           if (remaining_key.size() != 1) {
             if (UNODB_DETAIL_UNLIKELY(
                     !parent_critical_section.try_read_unlock()))
-              return {};  // LCOV_EXCL_LINE
+              return {};
             if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
               return {};  // LCOV_EXCL_LINE
             return false;
@@ -4059,7 +4060,7 @@ olc_db<Key, Value, HeapTag>::try_remove_key_view(
         }();
         if (mismatch) {
           if (UNODB_DETAIL_UNLIKELY(!parent_critical_section.try_read_unlock()))
-            return {};  // LCOV_EXCL_LINE
+            return {};
           if (UNODB_DETAIL_UNLIKELY(!node_critical_section.try_read_unlock()))
             return {};  // LCOV_EXCL_LINE
           return false;
