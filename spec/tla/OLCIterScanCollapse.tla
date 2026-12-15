@@ -48,7 +48,10 @@
 \* else returns its successor.  The re-seek is atomic, at a moment with no
 \* write lock held: try_seek's own descent is Stage 13's seek reader.
 \*
-\* Drop removes one check: "c2" or "c3" (the bug demonstrations).
+\* Drop removes one check group (the bug demonstrations): "c2" is C2 and
+\* the unlock check of the no-next pop that follows it; "c3" is C3 and the
+\* merged C4 unlock after a packed value's push_leaf.  A skipped key needs
+\* both checks of a group gone, so the demos do not isolate C2 or C3 alone.
 \*
 \* Safety, for the keys the scan returns in order (visited):
 \*   Ordered:   strictly increasing, so no key twice
@@ -56,8 +59,8 @@
 \*   Complete:  at the end, every key the remove never deleted was returned
 \*
 \* OLCIterScanCollapse.cfg (packed values) and OLCIterScanCollapse_Leaf.cfg
-\* (leaf nodes) pass.  OLCIterScanCollapse_BugDemo.cfg (drop C2, both
-\* shapes) and _BugDemo_C3.cfg (drop C3, packed values) SHOULD violate
+\* (leaf nodes) pass.  OLCIterScanCollapse_BugDemo.cfg (drop the C2 group,
+\* both shapes) and _BugDemo_C3.cfg (drop the C3 group, packed values) SHOULD violate
 \* Complete: a stale slot count or child sends the scan past a key.  Each
 \* *_Reach.cfg SHOULD violate its guard: a C2 restart after a shift
 \* (_Reach, _Leaf_Reach; in B, _ShiftB_Reach) and, with leaf nodes, a restart with the
@@ -107,7 +110,8 @@ VARIABLES
     present0, \* keys present when the current next() began
     calls,
     stale,    \* a next() returned a key absent when it began
-    why       \* the step whose check sent the scan to re-seek
+    why       \* the step whose check sent the scan to re-seek (s), and
+              \* whether the remove had committed at that moment (g)
 
 vars == <<ver, slot, kids, cnt, victim, gone, wpc, stack, ipc, rb, ch, par,
           cv, visited, present0, calls, stale, why>>
@@ -156,7 +160,7 @@ Init ==
     /\ ipc = "step" /\ rb = 0 /\ ch = "L1"
     /\ par = [n |-> "Root", v |-> 0] /\ cv = 0
     /\ visited = <<"L1">> /\ present0 = Leaves /\ calls = 1
-    /\ stale = FALSE /\ why = "none"
+    /\ stale = FALSE /\ why = [s |-> "none", g |-> FALSE]
 
 -----------------------------------------------------------------------------
 \* WRITER
@@ -204,7 +208,7 @@ Writer == (WLockRoot \/ WLockP \/ WLockLeaf \/ WCommit) /\ UNCHANGED ivars
 -----------------------------------------------------------------------------
 \* ITERATOR
 
-Reseek(w) == ipc' = "reseek" /\ why' = w
+Reseek(w) == ipc' = "reseek" /\ why' = [s |-> w, g |-> gone]
 
 Valid(n, v) == ver[n] = v
 Checked(c, n, v) == Drop = c \/ Valid(n, v)
@@ -338,20 +342,22 @@ Complete ==
     (ipc = "done" /\ wpc = "done") =>
         \A k \in Leaves \ {victim} : \E i \in 1..Len(visited) : visited[i] = k
 
-\* Reachability guards.  A C2 restart after a shift of the node it checks:
+\* Reachability guards.  Each counts a restart only if the remove had
+\* committed when the check failed (why.g), not a later commit.
+\* A C2 restart after a shift of the node it checks:
 ReachShiftRestart ==
-    ~(ipc = "reseek" /\ why = "c2" /\ gone /\ ~Collapse)
+    ~(ipc = "reseek" /\ why.s = "c2" /\ why.g /\ ~Collapse)
 
 \* With leaf nodes, a restart with the collapsed B on the stack or as the
 \* descent's child:
 ReachCollapseRestart ==
-    ~(ipc = "reseek" /\ gone /\ Collapse
+    ~(ipc = "reseek" /\ why.g /\ Collapse
       /\ ((\E i \in 1..Len(stack) : stack[i].n = "B")
-          \/ (ch = "B" /\ why = "lm_lock")))
+          \/ (ch = "B" /\ why.s = "lm_lock")))
 
 \* With packed values, a C2 restart after a shift of the min-size I4 B,
 \* which the D3 arm removes from in place:
 ReachShiftBRestart ==
-    ~(ipc = "reseek" /\ why = "c2" /\ gone /\ ParentOf(victim) = "B")
+    ~(ipc = "reseek" /\ why.s = "c2" /\ why.g /\ ParentOf(victim) = "B")
 
 =============================================================================
