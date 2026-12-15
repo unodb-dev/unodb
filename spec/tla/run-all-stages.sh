@@ -82,6 +82,8 @@ run_stage "Stage 17: OLCIterScanCollapse (leaf nodes, collapse)" OLCIterScanColl
 run_stage "Stage 18: OLCSeekRoot (inode root)" OLCSeekRoot.tla OLCSeekRoot.cfg
 run_stage "Stage 18: OLCSeekRoot (leaf root)" OLCSeekRoot.tla OLCSeekRoot_Leaf.cfg
 run_stage "Stage 18: a leaf root needs no second root check" OLCSeekRoot.tla OLCSeekRoot_Leaf_NoRP2.cfg
+run_stage "Stage 19: OLCSeekMiss (forward seek)" OLCSeekMiss.tla OLCSeekMiss.cfg
+run_stage "Stage 19: OLCSeekMiss (reverse seek)" OLCSeekMiss.tla OLCSeekMiss_Rev.cfg
 run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VIS.cfg
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
 echo
@@ -108,6 +110,9 @@ run_bugdemo "Stage 17: scan step without C2" OLCIterScanCollapse.tla OLCIterScan
 run_bugdemo "Stage 17: scan step without C2 (leaf nodes)" OLCIterScanCollapse.tla OLCIterScanCollapse_Leaf_BugDemo.cfg
 run_bugdemo "Stage 17: scan step without C3" OLCIterScanCollapse.tla OLCIterScanCollapse_BugDemo_C3.cfg
 run_bugdemo "Stage 18: seek without the second root check" OLCSeekRoot.tla OLCSeekRoot_BugDemo.cfg
+run_bugdemo "Stage 19: #850 extra pop before the walk (forward)" OLCSeekMiss.tla OLCSeekMiss_BugDemo.cfg
+run_bugdemo "Stage 19: #850 extra pop before the walk (reverse)" OLCSeekMiss.tla OLCSeekMiss_Rev_BugDemo.cfg
+run_bugdemo "Stage 19: walk without its validation" OLCSeekMiss.tla OLCSeekMiss_NoWalkCheck.cfg
 run_bugdemo "H10: value bit read after last check" OLCRemoveDescent.tla OLCRemoveDescent_BugDemo.cfg
 echo
 echo "=== Reachability guards (each must be violated, or its config is vacuous) ==="
@@ -129,6 +134,8 @@ run_bugdemo "Stage 17: C2 restarts on shifted slots (leaf nodes)" OLCIterScanCol
 run_bugdemo "Stage 17: C2 restarts on a shift of a min-size I4" OLCIterScanCollapse.tla OLCIterScanCollapse_ShiftB_Reach.cfg
 run_bugdemo "Stage 17: scan restarts on a collapsed I4" OLCIterScanCollapse.tla OLCIterScanCollapse_Collapse_Reach.cfg
 run_bugdemo "Stage 18: the second root check restarts a seek" OLCSeekRoot.tla OLCSeekRoot_Reach.cfg
+run_bugdemo "Stage 19: a seek-miss walk pops while a writer runs" OLCSeekMiss.tla OLCSeekMiss_Reach.cfg
+run_bugdemo "Stage 19: a walk ancestor check restarts the seek" OLCSeekMiss.tla OLCSeekMiss_RestartReach.cfg
 echo
 if [ $FAIL -eq 0 ]; then
 	echo -e "${GREEN}All stages passed!${NC}"
