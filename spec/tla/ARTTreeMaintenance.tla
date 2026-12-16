@@ -14,8 +14,16 @@ EXTENDS Integers, Sequences, FiniteSets, TLC
 CONSTANTS
     PrefixCapacity   \* Max prefix bytes per node (2)
 
-\* Fixed key set exercising all variety dimensions
-Keys == {<<1>>, <<1, 2>>, <<1, 2, 1>>, <<2, 1>>, <<1, 2, 1, 2, 1>>}
+\* Fixed key set.  <<1, 1>> shares its first byte with the keys that start
+\* <<1, 2>>, so an insert can split a prefix after a matched byte.  No insert
+\* unwinds through a one-child ancestor too long to merge, so DoInsert's arm
+\* that keeps one goes unchecked.
+Keys == {<<1, 2, 1, 2, 1>>, <<1, 2, 1, 1>>, <<2, 1>>, <<1, 1>>}
+
+\* The code forbids a key that is a prefix of another, so every key ends at a
+\* leaf.
+ASSUME \A k1, k2 \in Keys :
+           k1 /= k2 /\ Len(k1) <= Len(k2) => SubSeq(k2, 1, Len(k1)) /= k1
 
 VARIABLES
     nodes,           \* node_id :> [prefix, children, is_vis]
@@ -114,83 +122,63 @@ DoInsert(ns, rt, key, pos, nid, nx) ==
             ns2 == [ns EXCEPT ![nid].prefix = osuf]
             \* Check if nid (with new prefix osuf) is collapsible
             nid_collapsible ==
-                /\ ~n.is_vis
                 /\ Cardinality(DOMAIN n.children) = 1
                 /\ LET cd == CHOOSE b \in DOMAIN n.children : TRUE
                        cid == n.children[cd]
                    IN /\ cid \in DOMAIN ns
                       /\ Len(osuf) + 1 + Len(ns[cid].prefix) <= PrefixCapacity
+            kd == key[kpos]
+            ch == MkChain(key, kpos + 1, nx + 1)
+            bid == nx
+            bc == (sb :> nid) @@ (kd :> ch[2])
+            bn == [prefix |-> bpfx, children |-> bc, is_vis |-> FALSE]
+            raw == <<(bid :> bn) @@ ch[1] @@ ns2,
+                     IF nid = rt THEN bid ELSE rt, ch[3], bid>>
         IN
-        IF kpos > Len(key) THEN
-            LET bid == nx
-                bn == [prefix |-> bpfx, children |-> (sb :> nid), is_vis |-> TRUE]
-                raw == <<(bid :> bn) @@ ns2, IF nid = rt THEN bid ELSE rt, nx + 1, bid>>
-            IN IF nid_collapsible THEN
-                 LET cd == CHOOSE b \in DOMAIN n.children : TRUE
-                     cid == n.children[cd]
-                     new_pfx == osuf \o <<cd>> \o ns[cid].prefix
-                     ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
-                               IF nd = cid
-                               THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
-                               ELSE raw[1][nd]]
-                     ns_d == [ns_c EXCEPT ![bid].children = (sb :> cid)]
-                 IN <<ns_d, raw[2], raw[3], raw[4]>>
-               ELSE raw
-        ELSE
-            LET kd == key[kpos]
-                ch == MkChain(key, kpos + 1, nx + 1)
-                bid == nx
-                bc == (sb :> nid) @@ (kd :> ch[2])
-                bn == [prefix |-> bpfx, children |-> bc, is_vis |-> FALSE]
-                raw == <<(bid :> bn) @@ ch[1] @@ ns2,
-                         IF nid = rt THEN bid ELSE rt, ch[3], bid>>
-            IN IF nid_collapsible THEN
-                 LET cd == CHOOSE b \in DOMAIN n.children : TRUE
-                     cid == n.children[cd]
-                     new_pfx == osuf \o <<cd>> \o ns[cid].prefix
-                     ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
-                               IF nd = cid
-                               THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
-                               ELSE raw[1][nd]]
-                     ns_d == [ns_c EXCEPT ![bid].children[sb] = cid]
-                 IN <<ns_d, raw[2], raw[3], raw[4]>>
-               ELSE raw
+        IF nid_collapsible THEN
+            LET cd == CHOOSE b \in DOMAIN n.children : TRUE
+                cid == n.children[cd]
+                new_pfx == osuf \o <<cd>> \o ns[cid].prefix
+                ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
+                          IF nd = cid
+                          THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
+                          ELSE raw[1][nd]]
+                ns_d == [ns_c EXCEPT ![bid].children[sb] = cid]
+            IN <<ns_d, raw[2], raw[3], raw[4]>>
+        ELSE raw
     ELSE
         \* FULL PREFIX MATCH
-        LET ap == pos + plen IN
-        IF ap > Len(key) THEN
-            <<[ns EXCEPT ![nid].is_vis = TRUE], rt, nx, nid>>
-        ELSE
-            LET d == key[ap] IN
-            IF d \in DOMAIN n.children THEN
-                LET cid == n.children[d]
-                    sub == DoInsert(ns, rt, key, ap + 1, cid, nx)
-                    ns1 == IF sub[4] /= cid
-                           THEN [sub[1] EXCEPT ![nid].children[d] = sub[4]]
-                           ELSE sub[1]
-                    \* Check if nid is now collapsible
-                    n1 == ns1[nid]
-                    single == Cardinality(DOMAIN n1.children) = 1
-                              /\ ~n1.is_vis /\ nid /= sub[2]
+        LET ap == pos + plen
+            d == key[ap]
+        IN
+        IF d \in DOMAIN n.children THEN
+            LET cid == n.children[d]
+                sub == DoInsert(ns, rt, key, ap + 1, cid, nx)
+                ns1 == IF sub[4] /= cid
+                       THEN [sub[1] EXCEPT ![nid].children[d] = sub[4]]
+                       ELSE sub[1]
+                \* Check if nid is now collapsible
+                n1 == ns1[nid]
+                single == Cardinality(DOMAIN n1.children) = 1 /\ nid /= sub[2]
+            IN
+            IF single THEN
+                LET cd2 == CHOOSE b \in DOMAIN n1.children : TRUE
+                    cid2 == n1.children[cd2]
+                    combined == Len(n1.prefix) + 1 + Len(ns1[cid2].prefix)
                 IN
-                IF single THEN
-                    LET cd2 == CHOOSE b \in DOMAIN n1.children : TRUE
-                        cid2 == n1.children[cd2]
-                        combined == Len(n1.prefix) + 1 + Len(ns1[cid2].prefix)
-                    IN
-                    IF combined <= PrefixCapacity THEN
-                        LET new_pfx == n1.prefix \o <<cd2>> \o ns1[cid2].prefix
-                            ns2 == [nd \in (DOMAIN ns1 \ {nid}) |->
-                                      IF nd = cid2
-                                      THEN [ns1[cid2] EXCEPT !.prefix = new_pfx]
-                                      ELSE ns1[nd]]
-                        IN <<ns2, sub[2], sub[3], cid2>>
-                    ELSE <<ns1, sub[2], sub[3], nid>>
+                IF combined <= PrefixCapacity THEN
+                    LET new_pfx == n1.prefix \o <<cd2>> \o ns1[cid2].prefix
+                        ns2 == [nd \in (DOMAIN ns1 \ {nid}) |->
+                                  IF nd = cid2
+                                  THEN [ns1[cid2] EXCEPT !.prefix = new_pfx]
+                                  ELSE ns1[nd]]
+                    IN <<ns2, sub[2], sub[3], cid2>>
                 ELSE <<ns1, sub[2], sub[3], nid>>
-            ELSE
-                LET ch == MkChain(key, ap + 1, nx)
-                    ns2 == [ns EXCEPT ![nid].children = n.children @@ (d :> ch[2])]
-                IN <<ch[1] @@ ns2, rt, ch[3], nid>>
+            ELSE <<ns1, sub[2], sub[3], nid>>
+        ELSE
+            LET ch == MkChain(key, ap + 1, nx)
+                ns2 == [ns EXCEPT ![nid].children = n.children @@ (d :> ch[2])]
+            IN <<ch[1] @@ ns2, rt, ch[3], nid>>
 
 (***************************************************************************)
 (* INSERT — Top-level Action                                               *)
@@ -253,7 +241,6 @@ TraceFrom(ns, nid, key, pos) ==
 CollapseOp(ns, rt, nid, parent_id, d_to_nid) ==
     IF nid = NULL \/ nid \notin DOMAIN ns THEN <<ns, rt>>
     ELSE IF Cardinality(DOMAIN ns[nid].children) /= 1 THEN <<ns, rt>>
-    ELSE IF ns[nid].is_vis THEN <<ns, rt>>  \* Node has VIS + 1 child = 2 occupants, not single-child
     ELSE IF nid = rt THEN <<ns, rt>>
     ELSE
         LET n == ns[nid]
@@ -278,11 +265,11 @@ CollapseOp(ns, rt, nid, parent_id, d_to_nid) ==
                 IN <<ns3, IF nid = rt THEN cid ELSE rt>>
 
 (***************************************************************************)
-(* REMOVE — Cleanup (remove empty non-VIS nodes up the path)               *)
+(* REMOVE — Cleanup (remove childless nodes up the path)                   *)
 (***************************************************************************)
 
-\* After removing a child, clean up: if node is now childless and non-VIS,
-\* remove it from its parent too. Then try collapse on the resulting parent.
+\* After removing a child, clean up: if node is now childless, remove it
+\* from its parent too. Then try collapse on the resulting parent.
 \* path = full path, idx = index of node to check, ns = current node map
 RECURSIVE CleanUp(_, _, _, _)
 CleanUp(ns, rt, path, idx) ==
@@ -292,7 +279,7 @@ CleanUp(ns, rt, path, idx) ==
         IF nid \notin DOMAIN ns THEN <<ns, rt>>
         ELSE
             LET n == ns[nid] IN
-            IF DOMAIN n.children = {} /\ ~n.is_vis THEN
+            IF DOMAIN n.children = {} THEN
                 \* Dead node — remove it
                 IF nid = rt THEN
                     \* Dead root — tree becomes empty
@@ -328,49 +315,26 @@ Remove(key) ==
               last_d == last[2]
           IN
           IF last_d = 0 THEN
-              \* Key is VIS at last_nid
-              LET n == nodes[last_nid] IN
-              IF DOMAIN n.children = {} THEN
-                  \* Leaf VIS — remove node
-                  IF last_nid = root THEN
-                      /\ nodes' = EmptyFcn
-                      /\ root' = NULL
-                      /\ present' = present \ {key}
-                      /\ nxt' = nxt
-                  ELSE
-                      LET pe == path[Len(path) - 1]
-                          pid == pe[1]
-                          pd == pe[2]
-                          ns2 == [nd \in (DOMAIN nodes \ {last_nid}) |-> nodes[nd]]
-                          ns3 == [ns2 EXCEPT ![pid].children =
-                                    [b \in (DOMAIN ns2[pid].children \ {pd}) |->
-                                        ns2[pid].children[b]]]
-                          cl == CleanUp(ns3, root, path, Len(path) - 1)
-                      IN
-                      /\ nodes' = cl[1]
-                      /\ root' = cl[2]
-                      /\ present' = present \ {key}
-                      /\ nxt' = nxt
+              \* Key is at leaf last_nid — remove the leaf
+              IF last_nid = root THEN
+                  /\ nodes' = EmptyFcn
+                  /\ root' = NULL
+                  /\ present' = present \ {key}
+                  /\ nxt' = nxt
               ELSE
-                  \* Internal VIS — clear flag, then clean up if needed
-                  LET ns2 == [nodes EXCEPT ![last_nid].is_vis = FALSE] IN
-                  IF Cardinality(DOMAIN n.children) = 1 THEN
-                      \* Became single-child non-VIS — try collapse
-                      LET gpid == IF Len(path) >= 2
-                                  THEN path[Len(path) - 1][1] ELSE NULL
-                          gpd == IF Len(path) >= 2
-                                 THEN path[Len(path) - 1][2] ELSE 0
-                          cl == CollapseOp(ns2, root, last_nid, gpid, gpd)
-                      IN
-                      /\ nodes' = cl[1]
-                      /\ root' = cl[2]
-                      /\ present' = present \ {key}
-                      /\ nxt' = nxt
-                  ELSE
-                      /\ nodes' = ns2
-                      /\ root' = root
-                      /\ present' = present \ {key}
-                      /\ nxt' = nxt
+                  LET pe == path[Len(path) - 1]
+                      pid == pe[1]
+                      pd == pe[2]
+                      ns2 == [nd \in (DOMAIN nodes \ {last_nid}) |-> nodes[nd]]
+                      ns3 == [ns2 EXCEPT ![pid].children =
+                                [b \in (DOMAIN ns2[pid].children \ {pd}) |->
+                                    ns2[pid].children[b]]]
+                      cl == CleanUp(ns3, root, path, Len(path) - 1)
+                  IN
+                  /\ nodes' = cl[1]
+                  /\ root' = cl[2]
+                  /\ present' = present \ {key}
+                  /\ nxt' = nxt
           ELSE
               \* Key ends at leaf child via dispatch last_d
               LET leaf_id == nodes[last_nid].children[last_d]
@@ -414,8 +378,7 @@ KeyPreservation ==
 
 WellFormed ==
     \A nid \in DOMAIN nodes :
-        (Cardinality(DOMAIN nodes[nid].children) = 1 /\ nid /= root
-         /\ ~nodes[nid].is_vis) =>
+        (Cardinality(DOMAIN nodes[nid].children) = 1 /\ nid /= root) =>
             LET cd == CHOOSE b \in DOMAIN nodes[nid].children : TRUE
                 cid == nodes[nid].children[cd]
             IN
@@ -427,6 +390,11 @@ WellFormed ==
 NoDeadNodes ==
     \A nid \in DOMAIN nodes :
         nodes[nid].is_vis \/ DOMAIN nodes[nid].children /= {}
+
+\* Keys are prefix-free, so a node that holds a key has no children.
+OnlyLeavesHoldKeys ==
+    \A nid \in DOMAIN nodes :
+        nodes[nid].is_vis => DOMAIN nodes[nid].children = {}
 
 TypeOK ==
     /\ root \in (DOMAIN nodes) \union {NULL}
@@ -440,14 +408,17 @@ TypeOK ==
             /\ b \in Alphabet
             /\ nodes[nid].children[b] \in DOMAIN nodes
 
-StateConstraint == nxt <= 7
+\* nxt only grows, so this caps the nodes a behavior allocates.  Inserting the
+\* four keys in any order allocates at most 8, so 11 leaves at least two
+\* allocations for inserts after removes.
+StateConstraint == nxt <= 11
 
 (***************************************************************************)
 (* BUGGY INSERT — No ancestor collapse on unwind                           *)
 (*                                                                         *)
-(* Models the real implementation's iterative insert which does NOT check   *)
-(* whether ancestors became collapsible after a prefix split deeper in     *)
-(* the tree.                                                               *)
+(* Spec's insert without the ancestor collapse: like the real              *)
+(* implementation's iterative insert, it does NOT check whether ancestors  *)
+(* became collapsible after a prefix split deeper in the tree.             *)
 (***************************************************************************)
 
 RECURSIVE BuggyDoInsert(_, _, _, _, _, _)
@@ -473,66 +444,47 @@ BuggyDoInsert(ns, rt, key, pos, nid, nx) ==
             kpos == pos + mlen
             ns2 == [ns EXCEPT ![nid].prefix = osuf]
             nid_collapsible ==
-                /\ ~n.is_vis
                 /\ Cardinality(DOMAIN n.children) = 1
                 /\ LET cd == CHOOSE b \in DOMAIN n.children : TRUE
                        cid == n.children[cd]
                    IN /\ cid \in DOMAIN ns
                       /\ Len(osuf) + 1 + Len(ns[cid].prefix) <= PrefixCapacity
+            kd == key[kpos]
+            ch == MkChain(key, kpos + 1, nx + 1)
+            bid == nx
+            bc == (sb :> nid) @@ (kd :> ch[2])
+            bn == [prefix |-> bpfx, children |-> bc, is_vis |-> FALSE]
+            raw == <<(bid :> bn) @@ ch[1] @@ ns2,
+                     IF nid = rt THEN bid ELSE rt, ch[3], bid>>
         IN
-        IF kpos > Len(key) THEN
-            LET bid == nx
-                bn == [prefix |-> bpfx, children |-> (sb :> nid), is_vis |-> TRUE]
-                raw == <<(bid :> bn) @@ ns2, IF nid = rt THEN bid ELSE rt, nx + 1, bid>>
-            IN IF nid_collapsible THEN
-                 LET cd == CHOOSE b \in DOMAIN n.children : TRUE
-                     cid == n.children[cd]
-                     new_pfx == osuf \o <<cd>> \o ns[cid].prefix
-                     ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
-                               IF nd = cid
-                               THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
-                               ELSE raw[1][nd]]
-                     ns_d == [ns_c EXCEPT ![bid].children = (sb :> cid)]
-                 IN <<ns_d, raw[2], raw[3], raw[4]>>
-               ELSE raw
-        ELSE
-            LET kd == key[kpos]
-                ch == MkChain(key, kpos + 1, nx + 1)
-                bid == nx
-                bc == (sb :> nid) @@ (kd :> ch[2])
-                bn == [prefix |-> bpfx, children |-> bc, is_vis |-> FALSE]
-                raw == <<(bid :> bn) @@ ch[1] @@ ns2,
-                         IF nid = rt THEN bid ELSE rt, ch[3], bid>>
-            IN IF nid_collapsible THEN
-                 LET cd == CHOOSE b \in DOMAIN n.children : TRUE
-                     cid == n.children[cd]
-                     new_pfx == osuf \o <<cd>> \o ns[cid].prefix
-                     ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
-                               IF nd = cid
-                               THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
-                               ELSE raw[1][nd]]
-                     ns_d == [ns_c EXCEPT ![bid].children[sb] = cid]
-                 IN <<ns_d, raw[2], raw[3], raw[4]>>
-               ELSE raw
+        IF nid_collapsible THEN
+            LET cd == CHOOSE b \in DOMAIN n.children : TRUE
+                cid == n.children[cd]
+                new_pfx == osuf \o <<cd>> \o ns[cid].prefix
+                ns_c == [nd \in (DOMAIN raw[1] \ {nid}) |->
+                          IF nd = cid
+                          THEN [raw[1][cid] EXCEPT !.prefix = new_pfx]
+                          ELSE raw[1][nd]]
+                ns_d == [ns_c EXCEPT ![bid].children[sb] = cid]
+            IN <<ns_d, raw[2], raw[3], raw[4]>>
+        ELSE raw
     ELSE
         \* FULL PREFIX MATCH
-        LET ap == pos + plen IN
-        IF ap > Len(key) THEN
-            <<[ns EXCEPT ![nid].is_vis = TRUE], rt, nx, nid>>
+        LET ap == pos + plen
+            d == key[ap]
+        IN
+        IF d \in DOMAIN n.children THEN
+            \* BUG: No ancestor collapse check after recursive return
+            LET cid == n.children[d]
+                sub == BuggyDoInsert(ns, rt, key, ap + 1, cid, nx)
+                ns1 == IF sub[4] /= cid
+                       THEN [sub[1] EXCEPT ![nid].children[d] = sub[4]]
+                       ELSE sub[1]
+            IN <<ns1, sub[2], sub[3], nid>>
         ELSE
-            LET d == key[ap] IN
-            IF d \in DOMAIN n.children THEN
-                \* BUG: No ancestor collapse check after recursive return
-                LET cid == n.children[d]
-                    sub == BuggyDoInsert(ns, rt, key, ap + 1, cid, nx)
-                    ns1 == IF sub[4] /= cid
-                           THEN [sub[1] EXCEPT ![nid].children[d] = sub[4]]
-                           ELSE sub[1]
-                IN <<ns1, sub[2], sub[3], nid>>
-            ELSE
-                LET ch == MkChain(key, ap + 1, nx)
-                    ns2 == [ns EXCEPT ![nid].children = n.children @@ (d :> ch[2])]
-                IN <<ch[1] @@ ns2, rt, ch[3], nid>>
+            LET ch == MkChain(key, ap + 1, nx)
+                ns2 == [ns EXCEPT ![nid].children = n.children @@ (d :> ch[2])]
+            IN <<ch[1] @@ ns2, rt, ch[3], nid>>
 
 BuggyInsert(key) ==
     /\ key \notin present
