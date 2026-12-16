@@ -115,7 +115,9 @@ an ancestor collapsible after a prefix split below it, and so violates
 `WellFormed`. Last, the script runs the reachability guards, the `*_Reach.cfg`
 configs. It passes each demonstration and guard only if TLC reports the
 violation the script names for that config, and fails on any `.cfg` file here
-that it does not run.
+that it does not run or that checks a temporal property under a `CONSTRAINT`
+or `ACTION_CONSTRAINT`, which can make the property pass without checking
+anything.
 
 ## Key Invariants
 

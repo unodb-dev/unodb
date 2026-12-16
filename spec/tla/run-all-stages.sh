@@ -84,15 +84,16 @@ run_bugdemo() {
 	fi
 }
 
-# Report CFG as not run, under a heading printed before the first one.
+# Report a config check failure for CFG with MESSAGE, under a heading
+# printed before the first one.
 config_fail() {
 	if [ $CONFIG_FAILED -eq 0 ]; then
 		echo
-		echo "=== Configs this script does not run ==="
+		echo "=== Config checks (each row is a failure) ==="
 		CONFIG_FAILED=1
 	fi
 	printf "  %-50s " "$1"
-	echo -e "${RED}NOT RUN${NC}"
+	echo -e "${RED}$2${NC}"
 	FAIL=1
 }
 
@@ -189,9 +190,19 @@ run_bugdemo "Stage 18: the second root check restarts a seek" OLCSeekRoot.tla OL
 run_bugdemo "Stage 19: a seek-miss walk pops while a writer runs" OLCSeekMiss.tla OLCSeekMiss_Reach.cfg "Invariant ReachWalkWithWriter is violated"
 run_bugdemo "Stage 19: a walk ancestor check restarts the seek" OLCSeekMiss.tla OLCSeekMiss_Restart_Reach.cfg "Invariant ReachWalkRestart is violated"
 for cfg in *.cfg; do
+	# Under a CONSTRAINT or ACTION_CONSTRAINT, TLC can drop every fair
+	# behavior, and then a temporal property passes without checking anything.
+	# TLC reads a keyword anywhere on a line, so match words outside \*
+	# comments.  Write config comments with \*: a keyword inside (* *) would
+	# fail this check.
+	cfg_uncommented=$(sed 's/\\\*.*//' "$cfg")
+	if grep -qwE 'PROPERT(Y|IES)' <<<"$cfg_uncommented" &&
+		grep -qwE '(ACTION_)?CONSTRAINTS?' <<<"$cfg_uncommented"; then
+		config_fail "$cfg" "PROPERTY UNDER CONSTRAINT"
+	fi
 	case "$RAN" in
 	*" $cfg "*) ;;
-	*) config_fail "$cfg" ;;
+	*) config_fail "$cfg" "NOT RUN" ;;
 	esac
 done
 echo
