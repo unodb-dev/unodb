@@ -27,10 +27,18 @@
 
 EXTENDS Naturals
 
-CONSTANTS Values, Empty, CheckVersion
+CONSTANTS Values, Empty, CheckVersion, MaxVersion
   (* Values = {V1, V2} — the domain of possible values at this key.
      Empty — sentinel indicating the key has been erased. Must not be in Values.
-     CheckVersion — FALSE: UValidate skips the version comparison. *)
+     CheckVersion — FALSE: UValidate skips the version comparison.
+     MaxVersion — bound on the version for model checking: past it, the writer
+       starts no round, and a "done" upserter does not cycle back to "idle".
+       No other action takes the guard: an upserter restarted to "idle" past
+       the bound must still finish, through UObserve or UObserveAbsent.  Under
+       a CONSTRAINT on the version instead, every behavior would end
+       stuttering in a state that still enables Step, which WF_vars(Step)
+       rules out, so no fair behavior would remain and UpsertProgress, like
+       any liveness property, would pass vacuously. *)
 
 ASSUME Empty \notin Values
 
@@ -173,6 +181,7 @@ UUnlock ==
 (* Step 7: Upserter cycles back to idle. *)
 UDone ==
     /\ upc = "done"
+    /\ version <= MaxVersion
     /\ upc' = "idle"
     /\ UNCHANGED <<value, version, u_observed, u_obs_ver, wpc, w_new_val>>
 
@@ -185,6 +194,7 @@ UDone ==
 (* Writer acquires write lock. *)
 WLock ==
     /\ wpc = "idle"
+    /\ version <= MaxVersion
     /\ version % 2 = 0
     /\ version' = version + 1
     /\ wpc' = "locked"
@@ -265,10 +275,11 @@ NoEraseOfEmpty ==
 (* --- Liveness Properties ---                                        *)
 (* ================================================================== *)
 
-(* PROGRESS: Under weak fairness, the upserter eventually reaches "done". *)
-UpsertProgress == <>(upc = "done")
-
-(* State constraint to keep version counter bounded for model checking. *)
-StateConstraint == version <= 10
+(* PROGRESS: every upsert completes once concurrent writes stop, i.e. the
+   upserter cannot livelock or deadlock on its own.  OLC promises no more:
+   a writer that keeps writing between UObserve and UValidate restarts the
+   upserter forever, as optimistic_lock.hpp allows for any reader, so
+   without WLock's MaxVersion guard this property is false. *)
+UpsertProgress == (upc # "done") ~> (upc = "done")
 
 =========================================================================
