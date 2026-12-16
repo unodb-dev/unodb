@@ -9,39 +9,36 @@ GREEN='\033[0;32m'
 NC='\033[0m'
 FAIL=0
 
-run_stage() {
+# Run TLC on TLA with CFG after printing NAME, and set TLC_OUTPUT to its
+# output.  Call it directly, not in $(...), so that its variables survive.
+run_tlc() {
 	local name="$1" tla="$2" cfg="$3"
 	printf "  %-50s " "$name"
 	rm -rf /tmp/tlc-run
-	local output
-	output=$(timeout 300 java -Xmx4g -XX:+UseParallelGC \
+	TLC_OUTPUT=$(timeout 300 java -Xmx4g -XX:+UseParallelGC \
 		-cp ~/tools/tla/tla2tools.jar tlc2.TLC \
 		"$tla" -config "$cfg" -workers 4 \
 		-metadir /tmp/tlc-run -noGenerateSpecTE 2>&1) || true
 	rm -rf /tmp/tlc-run
-	if echo "$output" | grep -q "No error has been found"; then
+}
+
+run_stage() {
+	run_tlc "$1" "$2" "$3"
+	if echo "$TLC_OUTPUT" | grep -q "No error has been found"; then
 		local states
-		states=$(echo "$output" | grep "distinct states found" | grep -oP "\\d+ distinct" | tail -1)
+		states=$(echo "$TLC_OUTPUT" | grep "distinct states found" | grep -oP "\\d+ distinct" | tail -1)
 		echo -e "${GREEN}PASS${NC} ($states)"
 	else
 		echo -e "${RED}FAIL${NC}"
-		echo "$output" | grep -A5 "Error:" | head -10
+		echo "$TLC_OUTPUT" | grep -A5 "Error:" | head -10
 		FAIL=1
 	fi
 }
 
 # Run a bug demonstration, which must violate an invariant.
 run_bugdemo() {
-	local name="$1" tla="$2" cfg="$3"
-	printf "  %-50s " "$name"
-	rm -rf /tmp/tlc-run
-	local output
-	output=$(timeout 300 java -Xmx4g -XX:+UseParallelGC \
-		-cp ~/tools/tla/tla2tools.jar tlc2.TLC \
-		"$tla" -config "$cfg" -workers 4 \
-		-metadir /tmp/tlc-run -noGenerateSpecTE 2>&1) || true
-	rm -rf /tmp/tlc-run
-	if echo "$output" | grep -qE "is violated|was violated|Deadlock reached"; then
+	run_tlc "$1" "$2" "$3"
+	if echo "$TLC_OUTPUT" | grep -qE "is violated|was violated|Deadlock reached"; then
 		echo -e "${GREEN}VIOLATED as expected${NC}"
 	else
 		echo -e "${RED}NOT VIOLATED${NC}"
