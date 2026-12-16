@@ -60,7 +60,8 @@
 \*
 \* OLCIterScanCollapse.cfg (packed values) and OLCIterScanCollapse_Leaf.cfg
 \* (leaf nodes) pass.  OLCIterScanCollapse_BugDemo.cfg (drop the C2 group,
-\* both shapes) and _BugDemo_C3.cfg (drop the C3 group, packed values) SHOULD violate
+\* packed values), _Leaf_BugDemo.cfg (drop the C2 group, leaf nodes) and
+\* _BugDemo_C3.cfg (drop the C3 group, packed values) SHOULD violate
 \* Complete: a stale slot count or child sends the scan past a key.  Each
 \* *_Reach.cfg SHOULD violate its guard: a C2 restart after a shift
 \* (_Reach, _Leaf_Reach; in B, _ShiftB_Reach) and, with leaf nodes, a restart with the
