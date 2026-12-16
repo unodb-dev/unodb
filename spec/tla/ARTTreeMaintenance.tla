@@ -422,6 +422,12 @@ WellFormed ==
             \/ cid \notin DOMAIN nodes
             \/ Len(nodes[nid].prefix) + 1 + Len(nodes[cid].prefix) > PrefixCapacity
 
+\* A remove's cleanup deletes every node it leaves with neither a key nor a
+\* child, the root included.
+NoDeadNodes ==
+    \A nid \in DOMAIN nodes :
+        nodes[nid].is_vis \/ DOMAIN nodes[nid].children /= {}
+
 TypeOK ==
     /\ root \in (DOMAIN nodes) \union {NULL}
     /\ present \subseteq Keys
