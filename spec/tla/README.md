@@ -52,9 +52,6 @@ whose grandparent the cut upgrades at its descent version, which restarts
 the cut with no content check; it shows why the root pointer, which has no
 descent version, needed one.
 
-Each new passing configuration has a `*_Reach.cfg` that must be violated: it
-shows that the configuration still reaches the race its fix handles.
-
 Stage 15 models `next()` after a failed step for key_view keys without a
 heap. A step writes bytes into `keybuf_` before checks that can fail, and
 the bug demonstration re-seeks to that `keybuf_`, as the code did before it
@@ -112,12 +109,19 @@ the bug demonstrations. Each `*_BugDemo*.cfg` config drops a safeguard that
 the code has or adds a fault that it lacks, and shows what goes wrong.
 `ARTTreeMaintenance_NoAncestorCollapse.cfg`, like the current insert, leaves
 an ancestor collapsible after a prefix split below it, and so violates
-`WellFormed`. Last, the script runs the reachability guards, the `*_Reach.cfg`
-configs. It passes each demonstration and guard only if TLC reports the
-violation the script names for that config, and fails on any `.cfg` file here
-that it does not run or that checks a temporal property under a `CONSTRAINT`
-or `ACTION_CONSTRAINT`, which can make the property pass without checking
-anything.
+`WellFormed`. `OLCUpsertErase_BugDemo_RestartOnMatch.cfg` adds a restart when
+the versions match once the writer has stopped, to show that Stage 20's
+`UpsertProgress` catches an upsert livelock past the version bound, where
+every fair behavior of `OLCUpsertErase.cfg` ends. Last, the script runs the
+reachability guards, the `*_Reach.cfg` configs. Each new passing configuration
+has one that must be violated: it shows that the configuration still reaches
+the race its fix handles. `OLCUpsertErase_Reach.cfg` instead checks a temporal
+property that any fair behavior violates, to show that `UpsertProgress` has
+behaviors to check. The script passes each demonstration and guard only if TLC
+reports the violation it names for that config, and fails on any `.cfg` file
+here that it does not run or that checks a temporal property under a
+`CONSTRAINT` or `ACTION_CONSTRAINT`, which can make the property pass without
+checking anything.
 
 ## Key Invariants
 
