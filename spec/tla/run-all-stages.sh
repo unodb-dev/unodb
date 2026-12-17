@@ -1,7 +1,7 @@
 #!/bin/bash
 # Run all TLA+ model checking stages sequentially.
 # Resource limits: 4GB heap, 4 workers, 5min timeout per stage.
-set -e
+set -euo pipefail
 cd "$(dirname "$0")"
 
 RED='\033[0;31m'
@@ -24,13 +24,14 @@ run_tlc() {
 
 run_stage() {
 	run_tlc "$1" "$2" "$3"
-	if echo "$TLC_OUTPUT" | grep -q "No error has been found"; then
+	if grep -q "No error has been found" <<<"$TLC_OUTPUT"; then
 		local states
-		states=$(echo "$TLC_OUTPUT" | grep "distinct states found" | grep -oE "[0-9]+ distinct" | tail -1)
+		states=$(grep "distinct states found" <<<"$TLC_OUTPUT" |
+			grep -oE "[0-9]+ distinct" | tail -1 || true)
 		echo -e "${GREEN}PASS${NC} ($states)"
 	else
 		echo -e "${RED}FAIL${NC}"
-		echo "$TLC_OUTPUT" | grep -A5 "Error:" | head -10
+		grep -A5 "Error:" <<<"$TLC_OUTPUT" | head -10 || true
 		FAIL=1
 	fi
 }
@@ -38,7 +39,7 @@ run_stage() {
 # Run a bug demonstration, which must violate an invariant.
 run_bugdemo() {
 	run_tlc "$1" "$2" "$3"
-	if echo "$TLC_OUTPUT" | grep -qE "is violated|was violated|Deadlock reached"; then
+	if grep -qE "is violated|was violated|Deadlock reached" <<<"$TLC_OUTPUT"; then
 		echo -e "${GREEN}VIOLATED as expected${NC}"
 	else
 		echo -e "${RED}NOT VIOLATED${NC}"
