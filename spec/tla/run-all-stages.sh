@@ -10,13 +10,16 @@ NC='\033[0m'
 FAIL=0
 TLC_TIMEOUT=300
 TLC_NO_ERROR="No error has been found"
+RAN=" "
+CONFIG_FAILED=0
 
-# Run TLC on TLA with CFG after printing NAME, and set TLC_OUTPUT to its
-# output and TLC_STATUS to the exit status of timeout(1), which is 124 if
-# TLC ran past TLC_TIMEOUT.  Call it directly, not in $(...), so that its
-# variables survive.
+# Run TLC on TLA with CFG after printing NAME and adding CFG to RAN, and set
+# TLC_OUTPUT to its output and TLC_STATUS to the exit status of timeout(1),
+# which is 124 if TLC ran past TLC_TIMEOUT.  Call it directly, not in $(...),
+# so that its variables survive.
 run_tlc() {
 	local name="$1" tla="$2" cfg="$3"
+	RAN="$RAN$cfg "
 	printf "  %-50s " "$name"
 	rm -rf /tmp/tlc-run
 	TLC_STATUS=0
@@ -77,6 +80,18 @@ run_bugdemo() {
 	fi
 }
 
+# Report CFG as not run, under a heading printed before the first one.
+config_fail() {
+	if [ $CONFIG_FAILED -eq 0 ]; then
+		echo
+		echo "=== Configs this script does not run ==="
+		CONFIG_FAILED=1
+	fi
+	printf "  %-50s " "$1"
+	echo -e "${RED}NOT RUN${NC}"
+	FAIL=1
+}
+
 echo "=== TLA+ OLC ART Verification Suite ==="
 echo
 run_stage "Stage 1: Inode256VIS (sequential scan)" Inode256VIS.tla Inode256VIS.cfg
@@ -117,7 +132,10 @@ run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VI
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
 echo
 echo "=== Bug demonstrations (each must violate its invariant) ==="
+run_bugdemo "Stage 1: scan that checks only for nullptr" Inode256VIS.tla Inode256VIS_BugDemo.cfg
 run_bugdemo "Stage 9: cut at the descent's index" OLCChainMultiLevel.tla OLCChainMultiLevel_BugDemo.cfg
+run_bugdemo "Stage 11: chain cut that misses a VIS" OLCKeyViewChain.tla OLCKeyViewChain_BugDemo.cfg
+run_bugdemo "Stage 12: insert without ancestor collapse" ARTTreeMaintenance.tla ARTTreeMaintenance_NoAncestorCollapse.cfg
 run_bugdemo "Stage 13: collapse without survivor lock" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_NoSurvivorLock.cfg
 run_bugdemo "Stage 13: prefix in two loads" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_SplitLoad.cfg
 run_bugdemo "Stage 13: key ends inside prefix" OLCPrefixRewrite.tla OLCPrefixRewrite_BugDemo_KeyEnd.cfg
@@ -141,7 +159,8 @@ run_bugdemo "Stage 17: scan step without C3" OLCIterScanCollapse.tla OLCIterScan
 run_bugdemo "Stage 18: seek without the second root check" OLCSeekRoot.tla OLCSeekRoot_BugDemo.cfg
 run_bugdemo "Stage 19: #850 extra pop before the walk (forward)" OLCSeekMiss.tla OLCSeekMiss_BugDemo.cfg
 run_bugdemo "Stage 19: #850 extra pop before the walk (reverse)" OLCSeekMiss.tla OLCSeekMiss_Rev_BugDemo.cfg
-run_bugdemo "Stage 19: walk without its validation" OLCSeekMiss.tla OLCSeekMiss_NoWalkCheck.cfg
+run_bugdemo "Stage 19: walk without its validation" OLCSeekMiss.tla OLCSeekMiss_BugDemo_NoWalkCheck.cfg
+run_bugdemo "Stage 20: erase without the version check" OLCUpsertErase.tla OLCUpsertErase_BugDemo.cfg
 run_bugdemo "H10: value bit read after last check" OLCRemoveDescent.tla OLCRemoveDescent_BugDemo.cfg
 echo
 echo "=== Reachability guards (each must be violated, or its config is vacuous) ==="
@@ -164,7 +183,13 @@ run_bugdemo "Stage 17: C2 restarts on a shift of a min-size I4" OLCIterScanColla
 run_bugdemo "Stage 17: scan restarts on a collapsed I4" OLCIterScanCollapse.tla OLCIterScanCollapse_Collapse_Reach.cfg
 run_bugdemo "Stage 18: the second root check restarts a seek" OLCSeekRoot.tla OLCSeekRoot_Reach.cfg
 run_bugdemo "Stage 19: a seek-miss walk pops while a writer runs" OLCSeekMiss.tla OLCSeekMiss_Reach.cfg
-run_bugdemo "Stage 19: a walk ancestor check restarts the seek" OLCSeekMiss.tla OLCSeekMiss_RestartReach.cfg
+run_bugdemo "Stage 19: a walk ancestor check restarts the seek" OLCSeekMiss.tla OLCSeekMiss_Restart_Reach.cfg
+for cfg in *.cfg; do
+	case "$RAN" in
+	*" $cfg "*) ;;
+	*) config_fail "$cfg" ;;
+	esac
+done
 echo
 if [ $FAIL -eq 0 ]; then
 	echo -e "${GREEN}All stages passed!${NC}"

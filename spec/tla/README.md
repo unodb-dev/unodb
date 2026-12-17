@@ -52,10 +52,8 @@ whose grandparent the cut upgrades at its descent version, which restarts
 the cut with no content check; it shows why the root pointer, which has no
 descent version, needed one.
 
-Each new passing configuration has a `*_Reach.cfg` that must be violated:
-it shows that the configuration still reaches the race its fix handles.
-`run-all-stages.sh` runs the bug demonstrations and these guards after the
-stages.
+Each new passing configuration has a `*_Reach.cfg` that must be violated: it
+shows that the configuration still reaches the race its fix handles.
 
 Stage 15 models `next()` after a failed step for key_view keys without a
 heap. A step writes bytes into `keybuf_` before checks that can fail, and
@@ -109,7 +107,13 @@ bash spec/tla/run-all-stages.sh
 ```
 
 Requirements: Java (for TLC), `~/tools/tla/tla2tools.jar`.
-Each stage uses 4 GB heap, 4 workers, 5-minute timeout.
+Each stage uses 4 GB heap, 4 workers, 5-minute timeout. The script then runs
+the bug demonstrations. Each `*_BugDemo*.cfg` config drops a safeguard that
+the code has or adds a fault that it lacks, and shows what goes wrong.
+`ARTTreeMaintenance_NoAncestorCollapse.cfg`, like the current insert, leaves
+an ancestor collapsible after a prefix split below it, and so violates
+`WellFormed`. Last, the script runs the reachability guards, the `*_Reach.cfg`
+configs. It fails on any `.cfg` file here that it does not run.
 
 ## Key Invariants
 
