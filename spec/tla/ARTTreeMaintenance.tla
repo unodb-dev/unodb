@@ -396,6 +396,11 @@ OnlyLeavesHoldKeys ==
     \A nid \in DOMAIN nodes :
         nodes[nid].is_vis => DOMAIN nodes[nid].children = {}
 
+\* The code stores a prefix in key_prefix_capacity bytes, so no collapse may
+\* make one longer than PrefixCapacity.
+PrefixFits ==
+    \A nid \in DOMAIN nodes : Len(nodes[nid].prefix) <= PrefixCapacity
+
 TypeOK ==
     /\ root \in (DOMAIN nodes) \union {NULL}
     /\ present \subseteq Keys
