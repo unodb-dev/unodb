@@ -1,5 +1,5 @@
 ------------------------- MODULE OLCUpsertErase -------------------------
-(* Stage 9: Upsert-erase CAS protocol — version-validated positioned erase.
+(* Stage 20: Upsert-erase CAS protocol — version-validated positioned erase.
 
    Models the critical interleaving: an upserter finds a duplicate key,
    the lambda observes the current value and returns "erase". The upserter

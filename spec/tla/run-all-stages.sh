@@ -84,6 +84,7 @@ run_stage "Stage 18: OLCSeekRoot (leaf root)" OLCSeekRoot.tla OLCSeekRoot_Leaf.c
 run_stage "Stage 18: a leaf root needs no second root check" OLCSeekRoot.tla OLCSeekRoot_Leaf_NoRP2.cfg
 run_stage "Stage 19: OLCSeekMiss (forward seek)" OLCSeekMiss.tla OLCSeekMiss.cfg
 run_stage "Stage 19: OLCSeekMiss (reverse seek)" OLCSeekMiss.tla OLCSeekMiss_Rev.cfg
+run_stage "Stage 20: OLCUpsertErase (upsert-erase CAS)" OLCUpsertErase.tla OLCUpsertErase.cfg
 run_stage "H10: OLCRemoveDescent (VIS)" OLCRemoveDescent.tla OLCRemoveDescent_VIS.cfg
 run_stage "H10: OLCRemoveDescent (no VIS)" OLCRemoveDescent.tla OLCRemoveDescent_NoVIS.cfg
 echo

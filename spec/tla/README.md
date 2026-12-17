@@ -26,6 +26,7 @@ Formal models verifying the concurrency protocol for the OLC
 | 17    | OLCIterScanCollapse     | Whole scan across a remove           |
 | 18    | OLCSeekRoot             | try_seek root pointer handshake      |
 | 19    | OLCSeekMiss             | try_seek ancestor walk on a miss     |
+| 20    | OLCUpsertErase          | Upsert-erase version-checked CAS     |
 | H10   | OLCRemoveDescent        | Value bit vs pointer in remove       |
 
 Stage 13 models a descent at an inode's old depth while an I4 collapse or a
