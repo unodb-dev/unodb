@@ -8,30 +8,59 @@ RED='\033[0;31m'
 GREEN='\033[0;32m'
 NC='\033[0m'
 FAIL=0
+TLC_TIMEOUT=300
+TLC_NO_ERROR="No error has been found"
 
 # Run TLC on TLA with CFG after printing NAME, and set TLC_OUTPUT to its
-# output.  Call it directly, not in $(...), so that its variables survive.
+# output and TLC_STATUS to the exit status of timeout(1), which is 124 if
+# TLC ran past TLC_TIMEOUT.  Call it directly, not in $(...), so that its
+# variables survive.
 run_tlc() {
 	local name="$1" tla="$2" cfg="$3"
 	printf "  %-50s " "$name"
 	rm -rf /tmp/tlc-run
-	TLC_OUTPUT=$(timeout 300 java -Xmx4g -XX:+UseParallelGC \
+	TLC_STATUS=0
+	TLC_OUTPUT=$(timeout $TLC_TIMEOUT java -Xmx4g -XX:+UseParallelGC \
 		-cp ~/tools/tla/tla2tools.jar tlc2.TLC \
 		"$tla" -config "$cfg" -workers 4 \
-		-metadir /tmp/tlc-run -noGenerateSpecTE 2>&1) || true
+		-metadir /tmp/tlc-run -noGenerateSpecTE 2>&1) || TLC_STATUS=$?
 	rm -rf /tmp/tlc-run
+}
+
+# Print why the last TLC run failed: its timeout, or its exit status if it
+# printed no verdict, then where SANY rejected a module, then its verdict
+# or, if none, its last lines.
+print_tlc_failure() {
+	local verdict
+	verdict=$(grep -E -A5 "Error:|$TLC_NO_ERROR" <<<"$TLC_OUTPUT" | head -10 || true)
+	if [ $TLC_STATUS -eq 124 ]; then
+		echo "TLC timed out after $TLC_TIMEOUT s"
+	elif [ -z "$verdict" ]; then
+		echo "TLC run exited with status $TLC_STATUS"
+	fi
+	# SANY reports where and why it rejected a module before TLC's generic
+	# verdict.
+	if grep -qF "Parsing or semantic analysis failed" <<<"$TLC_OUTPUT"; then
+		awk '/^Starting\.\.\./ { started = 1 }
+			!started && NF && !/^(TLC2 Version |Running |Parsing file |Semantic processing of module )/' <<<"$TLC_OUTPUT"
+	fi
+	if [ -n "$verdict" ]; then
+		echo "$verdict"
+	else
+		tail -5 <<<"$TLC_OUTPUT"
+	fi
 }
 
 run_stage() {
 	run_tlc "$1" "$2" "$3"
-	if grep -q "No error has been found" <<<"$TLC_OUTPUT"; then
+	if grep -q "$TLC_NO_ERROR" <<<"$TLC_OUTPUT"; then
 		local states
 		states=$(grep "distinct states found" <<<"$TLC_OUTPUT" |
 			grep -oE "[0-9]+ distinct" | tail -1 || true)
 		echo -e "${GREEN}PASS${NC} ($states)"
 	else
 		echo -e "${RED}FAIL${NC}"
-		grep -A5 "Error:" <<<"$TLC_OUTPUT" | head -10 || true
+		print_tlc_failure
 		FAIL=1
 	fi
 }
@@ -43,6 +72,7 @@ run_bugdemo() {
 		echo -e "${GREEN}VIOLATED as expected${NC}"
 	else
 		echo -e "${RED}NOT VIOLATED${NC}"
+		print_tlc_failure
 		FAIL=1
 	fi
 }
