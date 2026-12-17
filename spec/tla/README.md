@@ -134,4 +134,5 @@ Stage 12 verifies sequential correctness of tree maintenance:
 - Keys only at leaves: keys are prefix-free, as the code requires, so no node
   that holds a key has children
 - Correct chain identification: longest single-child I4 sequence above leaf
-- Correct collapse: an I4 collapses when the prefix fits
+- Correct collapse: an I4 collapses when the prefix fits, and no prefix
+  outgrows `PrefixCapacity`
