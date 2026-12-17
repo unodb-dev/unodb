@@ -57,7 +57,7 @@
 \*
 \* OLCIterReseek.cfg and OLCIterReseek_Prior.cfg pass with SaveCopy.
 \* OLCIterReseek_BugDemo.cfg and OLCIterReseek_Prior_BugDemo.cfg drop
-\* it and SHOULD violate Monotonic or NoSkipStable.
+\* it: next() SHOULD violate Monotonic, and prior() NoSkipStable.
 
 EXTENDS Integers, Sequences, FiniteSets
 

@@ -113,7 +113,9 @@ the code has or adds a fault that it lacks, and shows what goes wrong.
 `ARTTreeMaintenance_NoAncestorCollapse.cfg`, like the current insert, leaves
 an ancestor collapsible after a prefix split below it, and so violates
 `WellFormed`. Last, the script runs the reachability guards, the `*_Reach.cfg`
-configs. It fails on any `.cfg` file here that it does not run.
+configs. It passes each demonstration and guard only if TLC reports the
+violation the script names for that config, and fails on any `.cfg` file here
+that it does not run.
 
 ## Key Invariants
 
