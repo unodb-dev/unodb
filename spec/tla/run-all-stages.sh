@@ -166,6 +166,7 @@ run_bugdemo "Stage 19: #850 extra pop before the walk (forward)" OLCSeekMiss.tla
 run_bugdemo "Stage 19: #850 extra pop before the walk (reverse)" OLCSeekMiss.tla OLCSeekMiss_Rev_BugDemo.cfg "Invariant SeqCorrect is violated"
 run_bugdemo "Stage 19: walk without its validation" OLCSeekMiss.tla OLCSeekMiss_BugDemo_NoWalkCheck.cfg "Invariant ValidatedReads is violated"
 run_bugdemo "Stage 20: erase without the version check" OLCUpsertErase.tla OLCUpsertErase_BugDemo.cfg "Invariant CASSafety is violated"
+run_bugdemo "Stage 20: restart on a version match (livelock)" OLCUpsertErase.tla OLCUpsertErase_BugDemo_RestartOnMatch.cfg "Temporal property UpsertProgress was violated"
 run_bugdemo "H10: value bit read after last check" OLCRemoveDescent.tla OLCRemoveDescent_BugDemo.cfg "Invariant NoDereferenceNonPointer is violated"
 echo
 echo "=== Reachability guards (each must be violated, or its config is vacuous) ==="
@@ -189,6 +190,7 @@ run_bugdemo "Stage 17: scan restarts on a collapsed I4" OLCIterScanCollapse.tla 
 run_bugdemo "Stage 18: the second root check restarts a seek" OLCSeekRoot.tla OLCSeekRoot_Reach.cfg "Invariant ReachRP2Restart is violated"
 run_bugdemo "Stage 19: a seek-miss walk pops while a writer runs" OLCSeekMiss.tla OLCSeekMiss_Reach.cfg "Invariant ReachWalkWithWriter is violated"
 run_bugdemo "Stage 19: a walk ancestor check restarts the seek" OLCSeekMiss.tla OLCSeekMiss_Restart_Reach.cfg "Invariant ReachWalkRestart is violated"
+run_bugdemo "Stage 20: UpsertProgress has a fair behavior" OLCUpsertErase.tla OLCUpsertErase_Reach.cfg "Temporal property ReachFairBehavior was violated"
 for cfg in *.cfg; do
 	# Under a CONSTRAINT or ACTION_CONSTRAINT, TLC can drop every fair
 	# behavior, and then a temporal property passes without checking anything.
