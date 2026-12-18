@@ -1274,7 +1274,7 @@ class olc_db final {
   struct remove_entry {
     detail::olc_node_ptr node;
     std::byte key_byte;  // dispatch byte used to descend FROM this node
-    version_tag_type version;
+    version_tag_type version{};
     in_critical_section<detail::olc_node_ptr>* slot{nullptr};
   };
   using remove_stack_type = boost::container::small_vector<remove_entry, 32>;
