@@ -904,6 +904,9 @@ class db final {
   ///
   /// \return Array indexed by node_type containing counts
   /// \note Only available when compiled with UNODB_DETAIL_WITH_STATS defined.
+  // Return by value, as mutex_db and olc_db do, so that a caller's copy is a
+  // snapshot.
+  // cppcheck-suppress returnByReference
   [[nodiscard, gnu::pure]] constexpr node_type_counter_array get_node_counts()
       const noexcept {
     return node_counts;
@@ -930,6 +933,8 @@ class db final {
   /// \return Array indexed by internal node type containing growth counts
   /// \note Only available when compiled with UNODB_DETAIL_WITH_STATS defined.
   [[nodiscard, gnu::pure]] constexpr inode_type_counter_array
+  // By value: see get_node_counts().
+  // cppcheck-suppress returnByReference
   get_growing_inode_counts() const noexcept {
     return growing_inode_counts;
   }
@@ -955,6 +960,8 @@ class db final {
   /// \return Array indexed by internal node type containing shrink counts
   /// \note Only available when compiled with UNODB_DETAIL_WITH_STATS defined.
   [[nodiscard, gnu::pure]] constexpr inode_type_counter_array
+  // By value: see get_node_counts().
+  // cppcheck-suppress returnByReference
   get_shrinking_inode_counts() const noexcept {
     return shrinking_inode_counts;
   }
