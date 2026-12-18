@@ -1,5 +1,5 @@
 ------------------------- MODULE OLCUpsertErase -------------------------
-(* Stage 9: Upsert-erase CAS protocol — version-validated positioned erase.
+(* Stage 20: Upsert-erase CAS protocol — version-validated positioned erase.
 
    Models the critical interleaving: an upserter finds a duplicate key,
    the lambda observes the current value and returns "erase". The upserter
@@ -20,13 +20,37 @@
    Round 3 extension: WErase action models concurrent removal (key absent
    on re-traverse). Upserter detects key-absent and restarts (takes insert
    path on next iteration since key is gone).
+
+   With CheckVersion FALSE, as in OLCUpsertErase_BugDemo.cfg, the upserter
+   erases without comparing versions and violates CASSafety.  With
+   RestartOnMatch TRUE, as in OLCUpsertErase_BugDemo_RestartOnMatch.cfg, the
+   upserter restarts even when the versions match once the version is past
+   MaxVersion, can restart forever while the key exists, and violates
+   UpsertProgress.
 *)
 
 EXTENDS Naturals
 
-CONSTANTS Values, Empty
+CONSTANTS Values, Empty, CheckVersion, RestartOnMatch, MaxVersion
   (* Values = {V1, V2} — the domain of possible values at this key.
-     Empty — sentinel indicating the key has been erased. Must not be in Values. *)
+     Empty — sentinel indicating the key has been erased. Must not be in Values.
+     CheckVersion — FALSE: UValidate skips the version comparison.
+     RestartOnMatch — TRUE: past MaxVersion, where the writer has stopped,
+       UValidate restarts even when the versions match, so while the key
+       exists the upserter can restart forever and UpsertProgress must fail.
+       The fault waits for the bound because every fair behavior of the
+       passing config ends past it: an edit that stops that config's
+       behaviors short of the bound, leaving it no fair behavior, then also
+       removes this violation.
+     MaxVersion — bound on the version for model checking: past it, the writer
+       starts no round, and a "done" upserter does not cycle back to "idle".
+       No other action takes the guard, and only RestartOnMatch makes
+       UValidate read the bound, so without that fault an upserter restarted
+       to "idle" past the bound must still finish, through UObserve or
+       UObserveAbsent.  Under a CONSTRAINT on the version instead, every
+       behavior would end stuttering in a state that still enables Step,
+       which WF_vars(Step) rules out, so no fair behavior would remain and
+       UpsertProgress, like any liveness property, would pass vacuously. *)
 
 ASSUME Empty \notin Values
 
@@ -121,16 +145,20 @@ URetraverse ==
     /\ UNCHANGED <<value, version, u_observed, u_obs_ver, wpc, w_new_val>>
 
 (* Step 4: Validate version. Key still exists and version matches → proceed.
-   Version mismatch → retry from idle. Key absent → retry from idle. *)
+   Version mismatch → retry from idle. Key absent → retry from idle.
+   CheckVersion FALSE skips the version comparison; RestartOnMatch TRUE
+   restarts even on a match once the version is past MaxVersion. *)
 UValidate ==
     /\ upc = "retraversing"
     /\ version % 2 = 0          \* can acquire write lock
     /\ value # Empty             \* key still exists
-    /\ IF u_obs_ver = version
-       THEN                      \* Version matches — value unchanged, proceed
+    /\ IF /\ ~CheckVersion \/ u_obs_ver = version
+          /\ ~(RestartOnMatch /\ version > MaxVersion)
+       THEN
             /\ version' = version + 1   \* acquire write lock (odd)
             /\ upc' = "write_locked"
-       ELSE                      \* Version mismatch — value may have changed, retry
+       ELSE                      \* Version mismatch — value may have changed —
+                                 \* or RestartOnMatch past the bound: retry
             /\ upc' = "idle"
             /\ UNCHANGED version
     /\ UNCHANGED <<value, u_observed, u_obs_ver, wpc, w_new_val>>
@@ -168,6 +196,7 @@ UUnlock ==
 (* Step 7: Upserter cycles back to idle. *)
 UDone ==
     /\ upc = "done"
+    /\ version <= MaxVersion
     /\ upc' = "idle"
     /\ UNCHANGED <<value, version, u_observed, u_obs_ver, wpc, w_new_val>>
 
@@ -180,6 +209,7 @@ UDone ==
 (* Writer acquires write lock. *)
 WLock ==
     /\ wpc = "idle"
+    /\ version <= MaxVersion
     /\ version % 2 = 0
     /\ version' = version + 1
     /\ wpc' = "locked"
@@ -260,10 +290,17 @@ NoEraseOfEmpty ==
 (* --- Liveness Properties ---                                        *)
 (* ================================================================== *)
 
-(* PROGRESS: Under weak fairness, the upserter eventually reaches "done". *)
-UpsertProgress == <>(upc = "done")
+(* PROGRESS: every upsert completes once concurrent writes stop, i.e. the
+   upserter cannot livelock or deadlock on its own.  OLC promises no more:
+   a writer that keeps writing between UObserve and UValidate restarts the
+   upserter forever, as optimistic_lock.hpp allows for any reader, so
+   without WLock's MaxVersion guard this property is false. *)
+UpsertProgress == (upc # "done") ~> (upc = "done")
 
-(* State constraint to keep version counter bounded for model checking. *)
-StateConstraint == version <= 10
+(* Reachability guard, which OLCUpsertErase_Reach.cfg, with
+   OLCUpsertErase.cfg's constants, must violate: any fair behavior
+   violates it, so it holds only if those constants leave UpsertProgress
+   no behavior to check. *)
+ReachFairBehavior == <>(upc = "no_such_pc")
 
 =========================================================================

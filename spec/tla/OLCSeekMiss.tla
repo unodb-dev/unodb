@@ -47,19 +47,19 @@
 \* OLCSeekMiss.cfg (forward, 42981 distinct states) and OLCSeekMiss_Rev.cfg
 \* (31277) pass.  OLCSeekMiss_BugDemo.cfg and _Rev_BugDemo.cfg put back
 \* the #850 extra pop() and SHOULD violate SeqCorrect.
-\* OLCSeekMiss_NoWalkCheck.cfg drops all of the walk's validation (both
-\* check() calls and the pop's try_read_unlock(), one check here) and
+\* OLCSeekMiss_BugDemo_NoWalkCheck.cfg drops all of the walk's validation
+\* (both check() calls and the pop's try_read_unlock(), one check here) and
 \* SHOULD violate ValidatedReads: the walk acts on a node written or
 \* replaced since it was pushed.  In the code such a read of next(),
 \* prior() or get_child() can be torn (an I4/I16 insert or remove shifts
 \* its arrays) or come from an obsolete copy, and lose a key.  Here reads
 \* are atomic and fresh, so that consequence cannot show, and
-\* NoLostStableKey holding in _NoWalkCheck is NOT evidence that the check is
-\* unneeded.  With the check, ValidatedReads holds by construction; it
-\* states the property that _NoWalkCheck breaks.
+\* NoLostStableKey holding in _BugDemo_NoWalkCheck is NOT evidence that the
+\* check is unneeded.  With the check, ValidatedReads holds by construction;
+\* it states the property that _BugDemo_NoWalkCheck breaks.
 \* OLCSeekMiss_Reach.cfg SHOULD violate ReachWalkWithWriter: a walk pops an
 \* entry, passes its checks and returns a key while a writer ran during the
-\* walk.  OLCSeekMiss_RestartReach.cfg SHOULD violate ReachWalkRestart: an
+\* walk.  OLCSeekMiss_Restart_Reach.cfg SHOULD violate ReachWalkRestart: an
 \* ancestor check in the walk fails.
 
 EXTENDS Integers, Sequences, FiniteSets

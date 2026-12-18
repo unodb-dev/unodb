@@ -27,6 +27,7 @@
 #include "qsbr_test_utils.hpp"
 
 #ifndef NDEBUG
+#include <initializer_list>
 #include <optional>
 #include <type_traits>
 #include <utility>
@@ -676,7 +677,8 @@ UNODB_TEST(RunParkedInterleaving, PartialMissDisarmsBeforeRelease) {
 
 // ===================================================================
 // Remove descent vs. a concurrent prefix split of the first chain node of a
-// run, below the root pointer or below a non-chain inode.  The descent reads
+// run, below the root pointer or below a non-chain inode, or of a non-chain
+// node or a chain bottom below a non-chain inode.  The descent reads
 // that node's version only after its last check of the node's parent, and the
 // split moves the node to a new depth without obsoleting it, so the descent
 // must check the parent again before it walks on.  Every byte the stale walk
@@ -684,7 +686,10 @@ UNODB_TEST(RunParkedInterleaving, PartialMissDisarmsBeforeRelease) {
 // prefix and dispatch byte down there.  In the root-chain tests that includes
 // the tag: the split empties the chain top's prefix, so the walk dispatches it
 // on the tag.  With another tag it would find no child there and restart on
-// the root pointer check, and the tests would pass without the fix.
+// the root pointer check, and the tests would pass without the fix.  A
+// non-chain node, or the bottom of a chain, needed no fix: each of its exits
+// already checks the stale parent, by releasing its read lock or by upgrading
+// it to a write lock, and that check restarts the descent.
 // ===================================================================
 
 /// Tag that sets T2's key apart from key_a's in the root-chain tests.
@@ -705,6 +710,22 @@ static_assert(unodb::test_data::chain_key_filler_byte != root_chain_t2_tag &&
                   unodb::test_data::chain_key_filler_byte != key_a_last_byte,
               "key_a must differ from T2's key and must not be a prefix of "
               "its sibling");
+
+/// Last byte of a short_inode_key() sibling of key_a in the short-I4 split
+/// tests.
+constexpr std::uint8_t short_sib_last_byte = 0x05;
+
+/// Byte at which T2's key leaves S's prefix in the short-I4 split tests.
+constexpr std::uint8_t short_inode_t2_split_byte = 0x99;
+
+// The filler byte must differ from short_sib_last_byte, or the no-child walk
+// finds that sibling, and from short_inode_t2_split_byte, or T2's split empties
+// S's prefix.
+static_assert(
+    unodb::test_data::chain_key_filler_byte != short_sib_last_byte &&
+        unodb::test_data::chain_key_filler_byte != short_inode_t2_split_byte,
+    "the short-I4 split tests need the filler byte to differ from the "
+    "sibling's last byte and from T2's split byte");
 
 /// chain_key_filler with its second byte changed, for keys that must diverge
 /// from chain_key_filler at the second byte of the corresponding key word.
@@ -751,21 +772,24 @@ constexpr auto chain_key_filler_second_byte_changed =
 /// What T2 does with its key in assert_remove_keeps_other_keys().
 enum class t2_action : std::uint8_t { insert, remove };
 
-/// Insert \a key_a, then \a t2_key if \a action is t2_action::remove, then
-/// \a sibs into a \a Db, each with its own value.  Remove \a key_a with T1
-/// parked at the first hit of \a point while T2 inserts or removes \a t2_key
-/// as \a action says.  Check that \a point was hit \a expected_hits times,
-/// that every sibling keeps its value, that \a t2_key has its value after an
-/// insert and is gone after a remove, and that \a key_a is gone, then run
-/// \a post_check on the tree if given.
+/// Whether T1's key is stored before T1 removes it.
+enum class t1_key_kind : std::uint8_t { stored, absent };
+
+/// Insert \a key_a unless \a key_a_is is t1_key_kind::absent, then \a t2_key
+/// if \a action is t2_action::remove, then \a sibs into a \a Db, each with its
+/// own value.  Remove \a key_a with T1 parked at the first hit of \a point
+/// while T2 inserts or removes \a t2_key as \a action says.  Check that
+/// \a point was hit \a expected_hits times, that T1 removed \a key_a exactly
+/// if it was stored, that every sibling keeps its value, that \a t2_key has
+/// its value after an insert and is gone after a remove, and that \a key_a is
+/// gone, then run \a post_check on the tree if given.
 template <class Db>
-void assert_remove_keeps_other_keys(unodb::detail::sync_point& point,
-                                    unsigned expected_hits,
-                                    unodb::key_view key_a,
-                                    std::span<const unodb::key_view> sibs,
-                                    unodb::key_view t2_key,
-                                    t2_action action = t2_action::insert,
-                                    void (*post_check)(const Db&) = nullptr) {
+void assert_remove_keeps_other_keys(
+    unodb::detail::sync_point& point, unsigned expected_hits,
+    unodb::key_view key_a, std::span<const unodb::key_view> sibs,
+    unodb::key_view t2_key, t2_action action = t2_action::insert,
+    void (*post_check)(const Db&) = nullptr,
+    t1_key_kind key_a_is = t1_key_kind::stored) {
   // One value per key, so that a lookup that reaches another key's keyless
   // leaf or packed value finds the wrong value: test value 0 for key_a, 1 for
   // t2_key, and i + 2 for sibs[i].
@@ -777,7 +801,8 @@ void assert_remove_keeps_other_keys(unodb::detail::sync_point& point,
   };
 
   Db db;
-  UNODB_ASSERT_TRUE(db.insert(key_a, val(0)));
+  if (key_a_is == t1_key_kind::stored)
+    UNODB_ASSERT_TRUE(db.insert(key_a, val(0)));
   if (action == t2_action::remove) UNODB_ASSERT_TRUE(db.insert(t2_key, val(1)));
   for (std::size_t i = 0; i < sibs.size(); ++i)
     UNODB_ASSERT_TRUE(db.insert(sibs[i], val(i + 2)));
@@ -791,7 +816,7 @@ void assert_remove_keeps_other_keys(unodb::detail::sync_point& point,
                                             : db.remove(t2_key);
       });
   UNODB_ASSERT_EQ(expected_hits, hits);
-  UNODB_ASSERT_TRUE(removed);
+  UNODB_ASSERT_EQ(key_a_is == t1_key_kind::stored, removed);
   UNODB_ASSERT_TRUE(t2_ok);
   const unodb::quiescent_state_on_scope_exit q{};
   // The surviving keys first: a wrong remove can leave obsoleted nodes linked,
@@ -827,6 +852,13 @@ template <class Db>
 constexpr bool has_leaf_nodes_v =
     !unodb::detail::olc_art_policy<typename Db::key_type,
                                    typename Db::value_type>::can_eliminate_leaf;
+
+/// Hits of sync_before_remove_child_read that remove_or_choose_subtree's read
+/// of one keyless leaf adds in a \a Db of OLCKeyViewTypes: none where values
+/// are packed into inode slots.  The chain branch reads a chain bottom's leaf
+/// without that point.
+template <class Db>
+constexpr unsigned keyless_leaf_read_hits_v = has_leaf_nodes_v<Db> ? 1U : 0U;
 
 UNODB_TYPED_TEST_SUITE(OLCRemoveDescentVsSplit, OLCKeyViewTypes)
 
@@ -916,10 +948,186 @@ UNODB_TYPED_TEST(OLCRemoveDescentVsSplit, SplitChainTopBelowInodeKeepsSibling) {
   // bottom node, which holds key_a and the sibling's chain and so is not a
   // chain node, if key_a is a keyless leaf there.  A packed value has no child
   // to read.
-  constexpr unsigned key_a_read_hits = has_leaf_nodes_v<TypeParam> ? 1U : 0U;
   assert_remove_keeps_other_keys<TypeParam>(
-      unodb::detail::sync_before_remove_child_read, 3 + key_a_read_hits, key_a,
-      sibs, t2_key);
+      unodb::detail::sync_before_remove_child_read,
+      3 + keyless_leaf_read_hits_v<TypeParam>, key_a, sibs, t2_key);
+}
+
+/// The five-byte key below_inode_tag, chain_key_filler_byte × 3, \a last.
+/// Below a root that dispatches on the tag, keys of this shape share an I4
+/// whose prefix is chain_key_filler_byte × 3 and which dispatches on \a last.
+[[nodiscard]] constexpr std::array<std::byte, 5> short_inode_key(
+    std::uint8_t last) noexcept {
+  constexpr std::byte filler{unodb::test_data::chain_key_filler_byte};
+  return {std::byte{below_inode_tag}, filler, filler, filler, std::byte{last}};
+}
+
+/// Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over
+/// short_inode_key(\a key_a_last) and \a sibs.  T1 removes key_a, parked after
+/// its last check of R and before it reads S, while T2 inserts below_inode_tag,
+/// chain_key_filler_byte, short_inode_t2_split_byte, 0x00, which splits S's
+/// prefix after its first byte and leaves S, not obsoleted, two key bytes
+/// deeper: below a new I4 that holds that byte and dispatches on the next.
+/// T1's walk at S's old depth then matches S's new prefix against key_a's
+/// bytes, and only its check of R, which T2 wrote, restarts it.  key_a is
+/// short_inode_key(\a key_a_last), or, if \a key_a_is is t1_key_kind::absent,
+/// the absent key below_inode_tag, chain_key_filler_byte, \a key_a_last, whose
+/// walk at S's old depth reaches short_inode_key(\a key_a_last)'s value with no
+/// key bytes left.  Check \a expected_hits and the outcome with
+/// assert_remove_keeps_other_keys().
+template <class Db>
+void assert_remove_restarts_after_short_inode_split(
+    std::uint8_t key_a_last, unsigned expected_hits,
+    std::span<const unodb::key_view> sibs = {},
+    t1_key_kind key_a_is = t1_key_kind::stored) {
+  constexpr std::byte filler{unodb::test_data::chain_key_filler_byte};
+  constexpr std::array t2_key_bytes{std::byte{below_inode_tag}, filler,
+                                    std::byte{short_inode_t2_split_byte},
+                                    std::byte{0x00}};
+  constexpr std::array short_root_key_bytes{std::byte{0x20}};
+  const auto stored_key_bytes = short_inode_key(key_a_last);
+  const std::array absent_key_bytes{std::byte{below_inode_tag}, filler,
+                                    std::byte{key_a_last}};
+  const bool absent = key_a_is == t1_key_kind::absent;
+  std::vector<unodb::key_view> other_keys;
+  if (absent) other_keys.emplace_back(stored_key_bytes);
+  other_keys.emplace_back(short_root_key_bytes);
+  other_keys.insert(other_keys.end(), sibs.begin(), sibs.end());
+  assert_remove_keeps_other_keys<Db>(
+      unodb::detail::sync_before_remove_child_read, expected_hits,
+      absent ? unodb::key_view{absent_key_bytes}
+             : unodb::key_view{stored_key_bytes},
+      other_keys, unodb::key_view{t2_key_bytes}, t2_action::insert, nullptr,
+      key_a_is);
+}
+
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// key_a_last_byte and a sibling short_inode_key(short_sib_last_byte), so that
+/// S is not a chain node and its old-depth walk finds no child at
+/// chain_key_filler_byte: the no-child exit's unlock of R restarts it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit, SplitInodeBelowInodeNoChildRestarts) {
+  constexpr auto sib_bytes = short_inode_key(short_sib_last_byte);
+  const std::array sibs{unodb::key_view{sib_bytes}};
+  // T1's park at R, then its retry's reads below R and below the I4 that T2's
+  // split installed, plus below S if key_a is a keyless leaf there.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 3 + keyless_leaf_read_hits_v<TypeParam>, sibs));
+}
+
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// key_a_last_byte and a sibling below_inode_tag, chain_key_filler_byte × 5,
+/// key_a_last_byte, whose last two bytes sit in an I4 C at S's
+/// chain_key_filler_byte slot.  S's old-depth walk descends into C with the
+/// sibling's own remaining bytes, so the descent exit's unlock of R restarts
+/// it; without that, it would remove the sibling.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit, SplitInodeBelowInodeDescentRestarts) {
+  constexpr std::byte filler{unodb::test_data::chain_key_filler_byte};
+  constexpr std::array deep_sib_bytes{
+      std::byte{below_inode_tag}, filler, filler, filler, filler, filler,
+      std::byte{key_a_last_byte}};
+  const std::array sibs{unodb::key_view{deep_sib_bytes}};
+  // T1's park at R and its stale walk's read of C, then its retry's reads below
+  // R and below the I4 that T2's split installed, plus below S if key_a is a
+  // keyless leaf there.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 4 + keyless_leaf_read_hits_v<TypeParam>, sibs));
+}
+
+/// assert_remove_restarts_after_short_inode_split() removing the absent key
+/// that ends in key_a_last_byte, with S over short_inode_key(key_a_last_byte)
+/// and short_inode_key(short_sib_last_byte): S is at its minimum size, and the
+/// old-depth walk reaches the min-size value removal, whose check of R restarts
+/// it.  Without that check, it would remove short_inode_key(key_a_last_byte).
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
+                 SplitMinSizeInodeBelowInodeValueRemovalRestarts) {
+  constexpr auto sib_bytes = short_inode_key(short_sib_last_byte);
+  const std::array sibs{unodb::key_view{sib_bytes}};
+  // T1's park at R, then its retry's read below R; the retry misses at the I4
+  // that T2's split installed.  With keyless leaves, T1's old-depth walk also
+  // reads short_inode_key(key_a_last_byte)'s leaf.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 2 + keyless_leaf_read_hits_v<TypeParam>, sibs,
+          t1_key_kind::absent));
+}
+
+/// As SplitMinSizeInodeBelowInodeValueRemovalRestarts, with a third key
+/// short_inode_key(0x06) in S, so that the old-depth walk reaches the value
+/// removal from an I4 above its minimum size.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
+                 SplitInodeBelowInodeValueRemovalRestarts) {
+  constexpr auto sib1_bytes = short_inode_key(short_sib_last_byte);
+  constexpr auto sib2_bytes = short_inode_key(0x06);
+  const std::array sibs{unodb::key_view{sib1_bytes},
+                        unodb::key_view{sib2_bytes}};
+  // As in SplitMinSizeInodeBelowInodeValueRemovalRestarts.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 2 + keyless_leaf_read_hits_v<TypeParam>, sibs,
+          t1_key_kind::absent));
+}
+
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// key_a_last_byte and no sibling, so that S is a one-child chain node whose
+/// old-depth walk finds no child at chain_key_filler_byte: the chain branch's
+/// no-child exit's unlock of R restarts it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
+                 SplitChainBottomBelowInodeNoChildRestarts) {
+  // T1's park at R, then its retry's reads below R and below the I4 that T2's
+  // split installed; the rest of the path is chain.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(key_a_last_byte,
+                                                                3));
+}
+
+/// assert_remove_restarts_after_short_inode_split() removing the absent key
+/// that ends in key_a_last_byte, with no sibling, so that S is a one-child
+/// chain node over short_inode_key(key_a_last_byte): the old-depth walk
+/// reaches that key's slot with no key bytes left, and the chain cut's upgrade
+/// of R's read lock restarts it.  Without that, the cut would find the I4 that
+/// T2's split installed in R's slot where it expects S: try_chain_cut's link
+/// assertion fails in a debug build, and a release build would unlink that I4
+/// with every key below it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
+                 SplitChainBottomBelowInodeCutRestarts) {
+  // T1's park at R, then its retry's read below R; the retry misses at the I4
+  // that T2's split installed.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 2, {}, t1_key_kind::absent));
+}
+
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// chain_key_filler_byte and no sibling, so that S is a one-child chain node
+/// whose old-depth walk reaches key_a's own slot with key bytes left over:
+/// the chain branch's reject exit's unlock of R restarts it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit,
+                 SplitChainBottomBelowInodeRejectRestarts) {
+  // T1's park at R, then its retry's reads below R and below the I4 that T2's
+  // split installed; the rest of the path is chain.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          unodb::test_data::chain_key_filler_byte, 3));
+}
+
+/// assert_remove_restarts_after_short_inode_split() with key_a ending in
+/// key_a_last_byte and a sibling short_inode_key(chain_key_filler_byte), so
+/// that S is not a chain node and its old-depth walk reaches the sibling's
+/// keyless leaf or packed value with key bytes left over: the reject exit's
+/// unlock of R restarts it.
+UNODB_TYPED_TEST(OLCRemoveDescentVsSplit, SplitInodeBelowInodeRejectRestarts) {
+  constexpr auto sib_bytes =
+      short_inode_key(unodb::test_data::chain_key_filler_byte);
+  const std::array sibs{unodb::key_view{sib_bytes}};
+  // T1's park at R, then its retry's reads below R and below the I4 that T2's
+  // split installed.  With keyless leaves, T1's old-depth walk also reads the
+  // sibling's leaf, and its retry key_a's.
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      assert_remove_restarts_after_short_inode_split<TypeParam>(
+          key_a_last_byte, 3 + (2 * keyless_leaf_read_hits_v<TypeParam>),
+          sibs));
 }
 
 // ===================================================================
@@ -2246,69 +2454,87 @@ UNODB_TEST(OLCI4CollapseVsShortKey, RemoveMismatchRestarts) {
 }
 
 // ===================================================================
-// I4 collapse or prefix split vs. an upsert of a value-in-slot key.  Both
-// rewrite a node's prefix in place, and try_upsert checks the parent before it
-// read-locks the next node, so after a rewrite in between the upsert locks the
-// node at its rewritten version, and only the parent shows the rewrite.  These
-// tests park the upsert in that gap.
+// I4 collapse or prefix split vs. an insert or upsert of a value-in-slot key.
+// Both rewrite a node's prefix in place, and try_insert and try_upsert check
+// the parent before they read-lock the next node, so after a rewrite in
+// between, they read-lock the node at its rewritten version, and only the
+// parent shows the rewrite.  These tests park the write in that gap.
 // ===================================================================
 
-/// The tree of the value-in-slot upsert tests.
-using vis_upsert_db = unodb::test::key_view_u64val_olc_db;
+/// The tree of the value-in-slot write tests.
+using vis_write_db = unodb::test::key_view_u64val_olc_db;
 
-/// Run an upsert of \a new_key with value 4 on \a db, parked at the top of its
-/// descent step at the node below Root-I4, after checking Root-I4, while T2
-/// runs \a interleaved, which rewrites that node's prefix so that \a new_key
-/// now reaches another key's value slot.  Check that the upsert reached that
-/// slot once and restarted there without calling its lambda, that its retry
-/// inserted \a new_key, and that the sync point was hit \a expected_hits
-/// times.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
+/// Run \a write, which writes \a new_key to \a db with the value it is passed
+/// and returns whether it inserted, parked at its second \a before_node_lock
+/// hit, at the top of its descent step at the node below Root-I4 after
+/// checking Root-I4, while T2 runs \a interleaved, which rewrites that node's
+/// prefix so that \a new_key now reaches another key's value slot.  Check that
+/// \a before_node_lock was hit \a expected_hits times, that the write reached
+/// that slot once, counted at \a dup_found, and restarted there, and that its
+/// retry inserted \a new_key.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
+template <class Write, class Interleaved>
+void assert_value_slot_write_restarts(
+    vis_write_db& db, unodb::key_view new_key, unsigned expected_hits,
+    unodb::detail::sync_point& before_node_lock,
+    unodb::detail::sync_point& dup_found, const Write& write,
+    const Interleaved& interleaved) {
+  unsigned dup_found_hits = 0;
+  // Declared after the counter, so that it disarms the hook first.
+  const sync_point_guard dup_found_guard{dup_found};
+  dup_found.arm([&dup_found_hits]() noexcept { ++dup_found_hits; });
+  constexpr std::uint64_t new_value{4};
+  bool inserted = false;
+  const auto hits = run_parked_interleaving<2>(
+      before_node_lock, [&] { inserted = write(new_value); }, interleaved);
+  UNODB_ASSERT_EQ(expected_hits, hits);
+  // The write reached the other key's slot once, through the rewritten
+  // prefix, and restarted there; its retry inserts without finding a
+  // duplicate.
+  UNODB_ASSERT_EQ(1U, dup_found_hits);
+  UNODB_ASSERT_TRUE(inserted);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, new_key, new_value);
+}
+
+/// assert_value_slot_write_restarts() with an upsert, at try_upsert's sync
+/// points, that also checks that the upsert restarted before it called its
+/// lambda.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
 template <class Interleaved>
-void assert_upsert_restarts_before_lambda(vis_upsert_db& db,
+void assert_upsert_restarts_before_lambda(vis_write_db& db,
                                           unodb::key_view new_key,
                                           unsigned expected_hits,
                                           const Interleaved& interleaved) {
-  unsigned dup_found_hits = 0;
-  // Declared after the counter, so that it disarms the hook first.
-  const sync_point_guard dup_found_guard{
-      unodb::detail::sync_after_upsert_dup_found};
-  unodb::detail::sync_after_upsert_dup_found.arm(
-      [&dup_found_hits]() noexcept { ++dup_found_hits; });
+  // MSVC's analysis misses the write in the lambda below.
+  UNODB_DETAIL_DISABLE_MSVC_WARNING(26496)
   unsigned fn_calls = 0;
-  bool inserted = false;
-  const auto hits = run_parked_interleaving<2>(
+  UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
+  UNODB_ASSERT_NO_FATAL_FAILURE(assert_value_slot_write_restarts(
+      db, new_key, expected_hits,
       unodb::detail::sync_in_upsert_before_node_lock,
-      [&] {
-        inserted = db.upsert(new_key, 4, [&fn_calls](std::uint64_t&) {
+      unodb::detail::sync_after_upsert_dup_found,
+      [&](std::uint64_t value) {
+        return db.upsert(new_key, value, [&fn_calls](std::uint64_t&) {
           ++fn_calls;
           return unodb::upsert_action::keep;
         });
       },
-      interleaved);
-  UNODB_ASSERT_EQ(expected_hits, hits);
-  // The upsert reached the other key's slot once, through the rewritten
-  // prefix, and restarted there; its retry inserts without finding a
-  // duplicate.
-  UNODB_ASSERT_EQ(1U, dup_found_hits);
+      interleaved));
   UNODB_ASSERT_EQ(0U, fn_calls);
-  UNODB_ASSERT_TRUE(inserted);
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, new_key, 4);
 }
 
-/// UC1: on olc_db<key_view, std::uint64_t>, Root-I4 with an empty prefix
-/// holds, at 05, an I4 with an empty prefix and the values of 05 07 and 05 08
-/// in its slots, and at 10 a 26-byte key's chain.  T1 upserts 05 05 07 while
-/// T2 removes the 26-byte key, whose chain cut collapses Root-I4 into that I4.
-/// Its prefix becomes 05, so T1's remaining key 05 07 reaches 05 07's slot.
-/// T1 must restart on the obsolete Root-I4 instead of running its lambda on
-/// 05 07's value.
-UNODB_TEST(OLCI4CollapseVsUpsert, RestartsBeforeLambda) {
+/// On olc_db<key_view, std::uint64_t>, Root-I4 with an empty prefix holds, at
+/// 05, an I4 with an empty prefix and the values of 05 07 and 05 08 in its
+/// slots, and at 10 a 26-byte key's chain.  Call \a run_t1 with the tree and
+/// T2, which removes the 26-byte key: its chain cut collapses Root-I4 into that
+/// I4, whose prefix becomes 05, so a T1 descent parked there with a remaining
+/// key that starts 05 07 reaches 05 07's slot.  Then check that T2 removed the
+/// 26-byte key and kept the other two.  Call it through
+/// UNODB_ASSERT_NO_FATAL_FAILURE.
+template <class RunT1>
+void run_value_slot_write_vs_i4_collapse(const RunT1& run_t1) {
   constexpr std::array key_a{std::byte{0x05}, std::byte{0x07}};
   constexpr std::array key_b{std::byte{0x05}, std::byte{0x08}};
-  constexpr std::array new_key{std::byte{0x05}, std::byte{0x05},
-                               std::byte{0x07}};
 
-  vis_upsert_db db;
+  vis_write_db db;
   unodb::key_encoder enc;
   std::array<std::byte, 26> buf_chain{};
   const auto chain_key = copy_key(make_key_26(enc, 0x10, 0x01), buf_chain);
@@ -2320,38 +2546,34 @@ UNODB_TEST(OLCI4CollapseVsUpsert, RestartsBeforeLambda) {
   UNODB_DETAIL_DISABLE_MSVC_WARNING(26496)
   bool removed = false;
   UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
-  // Root-I4 and the I4 below it, then the retried upsert from that I4, now the
-  // root, which inserts 05 05 07 there.
-  UNODB_ASSERT_NO_FATAL_FAILURE(assert_upsert_restarts_before_lambda(
-      db, unodb::key_view{new_key}, 3,
-      [&] { removed = db.remove(chain_key); }));
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      run_t1(db, [&] { removed = db.remove(chain_key); }));
   UNODB_ASSERT_TRUE(removed);
 
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, unodb::key_view{key_a}, 1);
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, unodb::key_view{key_b}, 2);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, unodb::key_view{key_a}, 1);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, unodb::key_view{key_b}, 2);
   const unodb::quiescent_state_on_scope_exit q{};
   UNODB_ASSERT_FALSE(db.get(chain_key).has_value());
 }
 
-/// US1: on olc_db<key_view, std::uint64_t>, Root-I4 with an empty prefix
-/// holds, at 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and
-/// 05 01 02 08 in its slots, and at 10 a 26-byte key's chain.  T1 upserts
-/// 05 02 07 while T2 inserts 05 03 07, which splits that I4's prefix at its
-/// first byte: a new I4 at 05 holds it at 01, and its prefix becomes 02, so
-/// T1's remaining key 02 07 reaches 05 01 02 07's slot.  T1 must restart on
-/// Root-I4, whose slot T2 rewrote, instead of running its lambda on
-/// 05 01 02 07's value.
-UNODB_TEST(OLCPrefixSplitVsUpsert, RestartsBeforeLambda) {
+/// On olc_db<key_view, std::uint64_t>, Root-I4 with an empty prefix holds, at
+/// 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and 05 01 02 08 in
+/// its slots, and at 10 a 26-byte key's chain.  Call \a run_t1 with the tree
+/// and T2, which inserts 05 03 07: that splits the I4's prefix at its first
+/// byte, so a new I4 at 05 holds it at 01 and its prefix becomes 02, and a T1
+/// descent parked there with a remaining key that starts 02 07 reaches
+/// 05 01 02 07's slot.  Then check that T2 inserted 05 03 07 and kept the other
+/// keys.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
+template <class RunT1>
+void run_value_slot_write_vs_prefix_split(const RunT1& run_t1) {
   constexpr std::array key_a{std::byte{0x05}, std::byte{0x01}, std::byte{0x02},
                              std::byte{0x07}};
   constexpr std::array key_b{std::byte{0x05}, std::byte{0x01}, std::byte{0x02},
                              std::byte{0x08}};
-  constexpr std::array new_key{std::byte{0x05}, std::byte{0x02},
-                               std::byte{0x07}};
   constexpr std::array split_key{std::byte{0x05}, std::byte{0x03},
                                  std::byte{0x07}};
 
-  vis_upsert_db db;
+  vis_write_db db;
   unodb::key_encoder enc;
   std::array<std::byte, 26> buf_chain{};
   const auto chain_key = copy_key(make_key_26(enc, 0x10, 0x01), buf_chain);
@@ -2363,17 +2585,110 @@ UNODB_TEST(OLCPrefixSplitVsUpsert, RestartsBeforeLambda) {
   UNODB_DETAIL_DISABLE_MSVC_WARNING(26496)
   bool split_inserted = false;
   UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
-  // Root-I4 and the I4 below it, then the retried upsert's Root-I4 and the new
-  // I4 at 05, which inserts 05 02 07 there.
-  UNODB_ASSERT_NO_FATAL_FAILURE(assert_upsert_restarts_before_lambda(
-      db, unodb::key_view{new_key}, 4,
-      [&] { split_inserted = db.insert(unodb::key_view{split_key}, 5); }));
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_t1(
+      db, [&] { split_inserted = db.insert(unodb::key_view{split_key}, 5); }));
   UNODB_ASSERT_TRUE(split_inserted);
 
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, unodb::key_view{key_a}, 1);
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, unodb::key_view{key_b}, 2);
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, unodb::key_view{split_key}, 5);
-  ASSERT_VALUE_FOR_KEY(vis_upsert_db, db, chain_key, 3);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, unodb::key_view{key_a}, 1);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, unodb::key_view{key_b}, 2);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, unodb::key_view{split_key}, 5);
+  ASSERT_VALUE_FOR_KEY(vis_write_db, db, chain_key, 3);
+}
+
+/// UC1: run_value_slot_write_vs_i4_collapse() with T1 upserting 05 05 07.  T1
+/// must restart on the obsolete Root-I4 instead of running its lambda on
+/// 05 07's value.
+UNODB_TEST(OLCI4CollapseVsUpsert, RestartsBeforeLambda) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x05},
+                               std::byte{0x07}};
+  // Root-I4 and the I4 below it, then the retried upsert from that I4, now the
+  // root, which inserts 05 05 07 there.
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_i4_collapse(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_upsert_restarts_before_lambda(db, unodb::key_view{new_key}, 3,
+                                             t2);
+      }));
+}
+
+/// UC2: as UC1, but T1 upserts 05 05 07 01, which reaches 05 07's slot with a
+/// byte left over.  T1 must still restart on the obsolete Root-I4, whose check
+/// comes before the prefix-free key assert.
+UNODB_TEST(OLCI4CollapseVsUpsert, RestartsBeforeAssertOnLongerKey) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x05},
+                               std::byte{0x07}, std::byte{0x01}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_i4_collapse(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_upsert_restarts_before_lambda(db, unodb::key_view{new_key}, 3,
+                                             t2);
+      }));
+}
+
+/// US1: run_value_slot_write_vs_prefix_split() with T1 upserting 05 02 07.  T1
+/// must restart on Root-I4, whose slot T2 rewrote, instead of running its
+/// lambda on 05 01 02 07's value.
+UNODB_TEST(OLCPrefixSplitVsUpsert, RestartsBeforeLambda) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x02},
+                               std::byte{0x07}};
+  // Root-I4 and the I4 below it, then the retried upsert's Root-I4 and the new
+  // I4 at 05, which inserts 05 02 07 there.
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_prefix_split(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_upsert_restarts_before_lambda(db, unodb::key_view{new_key}, 4,
+                                             t2);
+      }));
+}
+
+/// US2: as US1, but T1 upserts 05 02 07 01, which reaches 05 01 02 07's slot
+/// with a byte left over.  T1 must still restart on Root-I4, whose check comes
+/// before the prefix-free key assert.
+UNODB_TEST(OLCPrefixSplitVsUpsert, RestartsBeforeAssertOnLongerKey) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x02},
+                               std::byte{0x07}, std::byte{0x01}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_prefix_split(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_upsert_restarts_before_lambda(db, unodb::key_view{new_key}, 4,
+                                             t2);
+      }));
+}
+
+/// assert_value_slot_write_restarts() with an insert, at try_insert's sync
+/// points, of a key that reaches the other key's value slot with a byte left
+/// over: the insert restarts there instead of failing the prefix-free key
+/// assert.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
+template <class Interleaved>
+void assert_insert_restarts_before_assert(vis_write_db& db,
+                                          unodb::key_view new_key,
+                                          unsigned expected_hits,
+                                          const Interleaved& interleaved) {
+  UNODB_ASSERT_NO_FATAL_FAILURE(assert_value_slot_write_restarts(
+      db, new_key, expected_hits,
+      unodb::detail::sync_in_insert_before_node_lock,
+      unodb::detail::sync_after_insert_dup_found,
+      [&](std::uint64_t value) { return db.insert(new_key, value); },
+      interleaved));
+}
+
+/// IC1: as UC2, but T1 inserts 05 05 07 01.
+UNODB_TEST(OLCI4CollapseVsInsert, RestartsBeforeAssertOnLongerKey) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x05},
+                               std::byte{0x07}, std::byte{0x01}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_i4_collapse(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_insert_restarts_before_assert(db, unodb::key_view{new_key}, 3,
+                                             t2);
+      }));
+}
+
+/// IS1: as US2, but T1 inserts 05 02 07 01.  T2's insert passes the sync point
+/// at Root-I4 and at the I4 below it too.
+UNODB_TEST(OLCPrefixSplitVsInsert, RestartsBeforeAssertOnLongerKey) {
+  constexpr std::array new_key{std::byte{0x05}, std::byte{0x02},
+                               std::byte{0x07}, std::byte{0x01}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(run_value_slot_write_vs_prefix_split(
+      [&](vis_write_db& db, const auto& t2) {
+        assert_insert_restarts_before_assert(db, unodb::key_view{new_key}, 6,
+                                             t2);
+      }));
 }
 
 // ===================================================================
@@ -3117,18 +3432,21 @@ UNODB_TEST(OLCKeyEndsInPrefix, RemoveMisses) {
 
 #ifndef NDEBUG
 
+/// The bytes of short_key_c: 07 00 09.
+constexpr std::array short_key_c_bytes{std::byte{0x07}, std::byte{0x00},
+                                       std::byte{0x09}};
+/// A key that T2 inserts into the I4 of insert_short_key_pair()'s tree.
+constexpr unodb::key_view short_key_c{short_key_c_bytes};
+
 /// In insert_short_key_pair()'s tree, run remove(\a key) parked at its first
-/// sync_before_prefix_load hit, at the I4, while T2 inserts 07 00 09.  T2
+/// sync_before_prefix_load hit, at the I4, while T2 inserts short_key_c.  T2
 /// write-locks the I4 but only read-locks the root pointer, so the remove's
 /// unlock of the root pointer succeeds and that of the I4 fails.  Check that
 /// the remove misses after one restart, that T2 inserted, and that every key
 /// keeps its own value.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
 void assert_remove_restarts_on_node_write(unodb::key_view key) {
-  // short_key_a's, short_key_b's and t2_key's values.
+  // short_key_a's, short_key_b's and short_key_c's values.
   constexpr auto vals = distinct_values<3>();
-  constexpr std::array t2_key_bytes{std::byte{0x07}, std::byte{0x00},
-                                    std::byte{0x09}};
-  const unodb::key_view t2_key{t2_key_bytes};
 
   short_collapse_db db;
   UNODB_ASSERT_NO_FATAL_FAILURE(insert_short_key_pair(db, vals));
@@ -3137,7 +3455,7 @@ void assert_remove_restarts_on_node_write(unodb::key_view key) {
   bool inserted = false;
   const auto hits = run_parked_interleaving(
       unodb::detail::sync_before_prefix_load, [&] { removed = db.remove(key); },
-      [&] { inserted = db.insert(t2_key, vals[2]); });
+      [&] { inserted = db.insert(short_key_c, vals[2]); });
   // T1's park at the I4, T2's insert passing the I4, and T1's retry after its
   // unlock of the I4 fails.
   UNODB_ASSERT_EQ(3U, hits);
@@ -3146,7 +3464,7 @@ void assert_remove_restarts_on_node_write(unodb::key_view key) {
 
   ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_a, vals[0]);
   ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_b, vals[1]);
-  ASSERT_VALUE_FOR_KEY(short_collapse_db, db, t2_key, vals[2]);
+  ASSERT_VALUE_FOR_KEY(short_collapse_db, db, short_key_c, vals[2]);
 }
 
 /// assert_remove_restarts_on_node_write() with a key that ends inside the
@@ -3163,6 +3481,28 @@ UNODB_TEST(OLCPrefixMismatch, RemoveRestartsOnNodeWrite) {
                                       std::byte{0x07}};
   UNODB_ASSERT_NO_FATAL_FAILURE(
       assert_remove_restarts_on_node_write(unodb::key_view{mismatch_bytes}));
+}
+
+/// Fixture of the OLC tests of a remove of a key that extends a stored key.
+template <class Db>
+class OLCKeyExtendsStoredKey : public ::testing::Test {};
+
+UNODB_TYPED_TEST_SUITE(OLCKeyExtendsStoredKey, OLCKeyViewTypes)
+
+/// As assert_remove_restarts_on_node_write(), but remove 07 00 07 01, which
+/// extends short_key_a, parked before the remove reads short_key_a's keyless
+/// leaf or value bit, so that the reject exit's unlock of the I4 restarts it.
+UNODB_TYPED_TEST(OLCKeyExtendsStoredKey, RemoveRestartsOnNodeWrite) {
+  constexpr std::array extending_bytes{std::byte{0x07}, std::byte{0x00},
+                                       std::byte{0x07}, std::byte{0x01}};
+  constexpr std::array stored_keys{short_key_a, short_key_b};
+  // T1's park and its retry: T2's insert never reaches the point.
+  UNODB_ASSERT_NO_FATAL_FAILURE(assert_remove_keeps_other_keys<TypeParam>(
+      has_leaf_nodes_v<TypeParam>
+          ? unodb::detail::sync_before_remove_child_read
+          : unodb::detail::sync_before_remove_value_bit_read,
+      2, unodb::key_view{extending_bytes}, stored_keys, short_key_c,
+      t2_action::insert, nullptr, t1_key_kind::absent));
 }
 
 #endif  // NDEBUG
@@ -3324,37 +3664,48 @@ UNODB_TEST(OLCKeyEndsInPrefix,
 #ifndef NDEBUG
 
 /// In a \a Db holding 07 42 07 with \a val_a and 07 42 08 with \a val_b,
-/// insert and upsert two strict prefixes of both keys and expect each write
-/// to fail the prefix-free key assert: 07 42, which ends exactly at the end of
-/// their I4's prefix 07 42, and 07, which ends before its non-zero byte 42.
-/// The byte past each key in its buffer, 09 or 43, is not the tree's, so a
-/// write that did not assert would store the key under it.
+/// insert and upsert each of \a keys and expect each write to die on
+/// \a assert_regex.
 template <class Db>
-void assert_write_of_strict_prefix_key_dies(typename Db::value_type val_a,
-                                            typename Db::value_type val_b) {
+void assert_writes_die(typename Db::value_type val_a,
+                       typename Db::value_type val_b,
+                       std::initializer_list<unodb::key_view> keys,
+                       const char* assert_regex) {
   constexpr std::array key_a{std::byte{0x07}, std::byte{0x42}, std::byte{0x07}};
   constexpr std::array key_b{std::byte{0x07}, std::byte{0x42}, std::byte{0x08}};
-  constexpr std::array at_end_buf{std::byte{0x07}, std::byte{0x42},
-                                  std::byte{0x09}};
-  constexpr std::array before_byte_buf{std::byte{0x07}, std::byte{0x43}};
 
   Db db;
   UNODB_ASSERT_TRUE(db.insert(unodb::key_view{key_a}, val_a));
   UNODB_ASSERT_TRUE(db.insert(unodb::key_view{key_b}, val_b));
 
   const unodb::quiescent_state_on_scope_exit q{};
-  for (const auto key : {unodb::key_view{at_end_buf}.first(2),
-                         unodb::key_view{before_byte_buf}.first(1)}) {
-    UNODB_ASSERT_DEATH(
-        { std::ignore = db.insert(key, val_a); },
-        "!key_matches_prefix_to_end\\(remaining_key, shared_length\\)");
+  for (const auto key : keys) {
+    UNODB_ASSERT_DEATH({ std::ignore = db.insert(key, val_a); }, assert_regex);
     UNODB_ASSERT_DEATH(
         {
           std::ignore = db.upsert(
               key, val_a, [](auto&) { return unodb::upsert_action::keep; });
         },
-        "!key_matches_prefix_to_end\\(remaining_key, shared_length\\)");
+        assert_regex);
   }
+}
+
+/// assert_writes_die() with two strict prefixes of both keys, which fail the
+/// prefix-free key assert: 07 42, which ends exactly at the end of their I4's
+/// prefix 07 42, and 07, which ends before its non-zero byte 42.  The byte past
+/// each key in its buffer, 09 or 43, is not the tree's, so a write that did
+/// not assert would store the key under it.
+template <class Db>
+void assert_write_of_strict_prefix_key_dies(typename Db::value_type val_a,
+                                            typename Db::value_type val_b) {
+  constexpr std::array at_end_buf{std::byte{0x07}, std::byte{0x42},
+                                  std::byte{0x09}};
+  constexpr std::array before_byte_buf{std::byte{0x07}, std::byte{0x43}};
+  assert_writes_die<Db>(
+      val_a, val_b,
+      {unodb::key_view{at_end_buf}.first(2),
+       unodb::key_view{before_byte_buf}.first(1)},
+      "!key_matches_prefix_to_end\\(remaining_key, shared_length\\)");
 }
 
 /// assert_write_of_strict_prefix_key_dies() on a keyless-leaf Db.
@@ -3370,14 +3721,25 @@ UNODB_TEST(OLCKeyEndsInPrefixDeathTest, WriteOfStrictPrefixKeyDiesValueInSlot) {
       1, 2);
 }
 
+/// assert_writes_die() on a value-in-slot Db with 07 42 07 01, which extends
+/// the stored 07 42 07, so that each write fails the prefix-free key assert at
+/// the stored key's value in the slot.
+UNODB_TEST(OLCKeyExtendsStoredKeyDeathTest, WriteDiesValueInSlot) {
+  constexpr std::array extending_key{std::byte{0x07}, std::byte{0x42},
+                                     std::byte{0x07}, std::byte{0x01}};
+  assert_writes_die<unodb::test::key_view_u64val_olc_db>(
+      1, 2, {unodb::key_view{extending_key}},
+      R"(remaining_key\.size\(\) == 1)");
+}
+
 #endif  // NDEBUG
 
 // ===================================================================
 // RT tests: verify remove_or_choose_subtree OLC guards under
 // concurrent modification.  These validate that the version checks
 // inside remove_or_choose_subtree correctly detect concurrent
-// mutations — the precondition for making matches() unconditional
-// for keyless key_view leaves.
+// mutations, which a keyless leaf's leaf_key_mismatch() answer relies
+// on.
 //
 // Sync point: sync_before_remove_write_guard fires after leaf match
 // confirmed and is_min_size read, before write guard acquisition.

@@ -73,18 +73,76 @@ class ARTKeyViewFullChainTest : public ::testing::Test {
   /// Next tuple_id for heap mode (auto-incremented per insert).
   std::uint64_t next_tuple_id_{0};
 
-  /// Insert helper: for heap types, assigns a unique tuple_id (ignoring the
-  /// caller's value) and registers the key with the heap.  For non-heap types,
-  /// passes through unchanged.
+  /// Insert helper: inserts \a k with stored_value(k, v).
   bool do_insert(Db& db, unodb::key_view k, typename Db::value_type v) {
+    return db.insert(k, stored_value(k, v));
+  }
+
+  /// For heap types, assigns a unique tuple_id (ignoring \a v), registers
+  /// \a k with the heap, and returns the tuple_id.  For non-heap types,
+  /// returns \a v unchanged.
+  typename Db::value_type stored_value(unodb::key_view k,
+                                       typename Db::value_type v) {
     if constexpr (Db::has_heap) {
       const auto tid = next_tuple_id_++;
       heap_.add_tuple(tid, std::span<const std::byte>{k.data(), k.size()});
-      return db.insert(k, tid);
+      return tid;
     } else {
-      return db.insert(k, v);
+      return v;
     }
   }
+
+  /// In a new Db, insert 0x00 × 7, 0x01 and 0x00 × 7, 0x02, whose root inode4
+  /// then has the prefix 0x00 × 7, and upsert \a new_key, which splits that
+  /// prefix and adds \a new_inode4s inode4s.  Check that all three keys hold
+  /// their values, and that remove() then removes \a new_key and keeps the
+  /// other two.  Call it through UNODB_ASSERT_NO_FATAL_FAILURE.
+  // Not noexcept: under --gtest_throw_on_failure a failed check throws.
+  UNODB_DETAIL_DISABLE_MSVC_WARNING(26440)
+  void assert_upsert_splits_prefix(unodb::key_view new_key,
+                                   [[maybe_unused]] std::uint64_t new_inode4s) {
+    std::optional<Db> db_opt;
+    make_db(db_opt);
+    UNODB_DETAIL_DISABLE_MSVC_WARNING(26830)
+    auto& db = *db_opt;  // NOLINT(bugprone-unchecked-optional-access)
+    UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
+    constexpr std::array key_a_bytes{std::byte{0}, std::byte{0}, std::byte{0},
+                                     std::byte{0}, std::byte{0}, std::byte{0},
+                                     std::byte{0}, std::byte{1}};
+    constexpr std::array key_b_bytes{std::byte{0}, std::byte{0}, std::byte{0},
+                                     std::byte{0}, std::byte{0}, std::byte{0},
+                                     std::byte{0}, std::byte{2}};
+    const unodb::key_view key_a{key_a_bytes};
+    const unodb::key_view key_b{key_b_bytes};
+    const auto val_a = stored_value(key_a, unodb::test::get_test_value<Db>(0));
+    const auto val_b = stored_value(key_b, unodb::test::get_test_value<Db>(1));
+    const auto val_new =
+        stored_value(new_key, unodb::test::get_test_value<Db>(2));
+
+    UNODB_ASSERT_TRUE(db.insert(key_a, val_a));
+    UNODB_ASSERT_TRUE(db.insert(key_b, val_b));
+#ifdef UNODB_DETAIL_WITH_STATS
+    const auto splits_before = db.get_key_prefix_splits();
+    const auto inode4s_before =
+        db.get_node_counts()[unodb::as_i<unodb::node_type::I4>];
+#endif  // UNODB_DETAIL_WITH_STATS
+    UNODB_ASSERT_TRUE(db.upsert(
+        new_key, val_new, [](auto&) { return unodb::upsert_action::keep; }));
+#ifdef UNODB_DETAIL_WITH_STATS
+    UNODB_ASSERT_EQ(db.get_key_prefix_splits(), splits_before + 1);
+    UNODB_ASSERT_EQ(db.get_node_counts()[unodb::as_i<unodb::node_type::I4>],
+                    inode4s_before + new_inode4s);
+#endif  // UNODB_DETAIL_WITH_STATS
+    ASSERT_VALUE_FOR_KEY(Db, db, key_a, val_a);
+    ASSERT_VALUE_FOR_KEY(Db, db, key_b, val_b);
+    ASSERT_VALUE_FOR_KEY(Db, db, new_key, val_new);
+
+    UNODB_ASSERT_TRUE(db.remove(new_key));
+    UNODB_ASSERT_FALSE(Db::key_found(db.get(new_key)));
+    ASSERT_VALUE_FOR_KEY(Db, db, key_a, val_a);
+    ASSERT_VALUE_FOR_KEY(Db, db, key_b, val_b);
+  }
+  UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
 
   /// Create a Db instance, forwarding the heap for heap-backed types.
   /// Uses std::optional because Db is non-movable and requires
@@ -2776,27 +2834,24 @@ UNODB_TYPED_TEST(ARTKeyViewFullChainTest, ScanFromEmptyKeyReverse) {
 }
 
 // -------------------------------------------------------------------
-// Group 16: VIS get must reject strict-superset keys
+// Group 16: VIS get and remove must reject strict-superset keys
 // -------------------------------------------------------------------
 
 /// Insert a short (1-byte) key packed as VIS, then query with a longer key
 /// that shares the same dispatch byte.  get() must return not-found.
 UNODB_TYPED_TEST(ARTKeyViewFullChainTest, GetRejectsStrictSupersetOfVISKey) {
-  std::optional<TypeParam> db_opt;
-  this->make_db(db_opt);
-  UNODB_DETAIL_DISABLE_MSVC_WARNING(26830)
-  auto& db = *db_opt;  // NOLINT(bugprone-unchecked-optional-access)
-  UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
+  unodb::test::tree_verifier<TypeParam> verifier;
   unodb::key_encoder enc;
-  constexpr auto val = unodb::test::get_test_value<TypeParam>(0);
 
   // Insert two short keys so the root is an inode4 with VIS entries.
-  UNODB_ASSERT_TRUE(this->do_insert(db, make_short_key(enc, 0x10), val));
-  UNODB_ASSERT_TRUE(this->do_insert(db, make_short_key(enc, 0x20), val));
+  verifier.insert(make_short_key(enc, 0x10),
+                  unodb::test::get_test_value<TypeParam>(0));
+  verifier.insert(make_short_key(enc, 0x20),
+                  unodb::test::get_test_value<TypeParam>(1));
+  // get with the exact short keys must return their values.
+  verifier.check_present_values();
 
-  // get with the exact short key must succeed.
-  UNODB_ASSERT_TRUE(TypeParam::key_found(db.get(make_short_key(enc, 0x10))));
-
+  auto& db = verifier.get_db();
   // get with a longer key sharing the same first byte must fail.
   UNODB_ASSERT_FALSE(TypeParam::key_found(db.get(make_key(enc, 0x10, 1))));
   UNODB_ASSERT_FALSE(TypeParam::key_found(db.get(make_key(enc, 0x10, 99))));
@@ -2804,6 +2859,47 @@ UNODB_TYPED_TEST(ARTKeyViewFullChainTest, GetRejectsStrictSupersetOfVISKey) {
   // Also test with make_long_key (even longer extension).
   UNODB_ASSERT_FALSE(
       TypeParam::key_found(db.get(make_long_key(enc, 0x10, 1, 0xFF))));
+}
+
+/// Insert two short keys packed as VIS under the root inode4, then remove a
+/// longer key that shares the first one's dispatch byte.  remove() must return
+/// false, and both short keys must keep their values.
+UNODB_TYPED_TEST(ARTKeyViewFullChainTest, RemoveRejectsStrictSupersetOfVISKey) {
+  unodb::test::tree_verifier<TypeParam> verifier;
+  unodb::key_encoder enc;
+
+  verifier.insert(make_short_key(enc, 0x10),
+                  unodb::test::get_test_value<TypeParam>(0));
+  verifier.insert(make_short_key(enc, 0x20),
+                  unodb::test::get_test_value<TypeParam>(1));
+
+  UNODB_ASSERT_FALSE(verifier.get_db().remove(make_key(enc, 0x10, 1)));
+  verifier.check_present_values();
+}
+
+// -------------------------------------------------------------------
+// Group 17: upsert that splits a key prefix
+// -------------------------------------------------------------------
+
+/// assert_upsert_splits_prefix() with 0x00 × 6, 0x01, 0x00, which leaves a key
+/// byte past the split's dispatch byte, so the upsert must build a one-inode4
+/// chain below the new inode4.
+UNODB_TYPED_TEST(ARTKeyViewFullChainTest, UpsertSplitsPrefixWithKeyBytesLeft) {
+  constexpr std::array new_key{std::byte{0}, std::byte{0}, std::byte{0},
+                               std::byte{0}, std::byte{0}, std::byte{0},
+                               std::byte{1}, std::byte{0}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      this->assert_upsert_splits_prefix(unodb::key_view{new_key}, 2));
+}
+
+/// assert_upsert_splits_prefix() with 0x00 × 5, 0x01, which ends at the
+/// split's dispatch byte, so the upsert stores its value in the new inode4's
+/// slot with no chain below it.
+UNODB_TYPED_TEST(ARTKeyViewFullChainTest, UpsertSplitsPrefixAtKeyEnd) {
+  constexpr std::array new_key{std::byte{0}, std::byte{0}, std::byte{0},
+                               std::byte{0}, std::byte{0}, std::byte{1}};
+  UNODB_ASSERT_NO_FATAL_FAILURE(
+      this->assert_upsert_splits_prefix(unodb::key_view{new_key}, 1));
 }
 
 }  // namespace

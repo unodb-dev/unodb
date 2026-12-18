@@ -26,6 +26,7 @@ Formal models verifying the concurrency protocol for the OLC
 | 17    | OLCIterScanCollapse     | Whole scan across a remove           |
 | 18    | OLCSeekRoot             | try_seek root pointer handshake      |
 | 19    | OLCSeekMiss             | try_seek ancestor walk on a miss     |
+| 20    | OLCUpsertErase          | Upsert-erase version-checked CAS     |
 | H10   | OLCRemoveDescent        | Value bit vs pointer in remove       |
 
 Stage 13 models a descent at an inode's old depth while an I4 collapse or a
@@ -34,6 +35,10 @@ survivor lock, the single-load prefix read, the check for a key that ends
 inside a prefix, an upsert's parent recheck, and the chain remove's check
 of a chain run's parent when it hands that parent's lock over; each has a
 `OLCPrefixRewrite_BugDemo_*.cfg` that drops it and violates an invariant.
+Its upsert reader also stands for `try_insert` and `try_upsert` finding a
+value in the slot with more than one key byte left after their node check
+passes: with prefix-free keys, that happens only at an inode's old depth,
+where their parent check restarts them.
 
 Stage 14 models `try_chain_cut` while an insert splits the prefix of a node
 the cut relies on, which moves that node without obsoleting it and installs
@@ -46,11 +51,6 @@ Stage 14 also has an inner-shrink shape, a cut-point parent below the root
 whose grandparent the cut upgrades at its descent version, which restarts
 the cut with no content check; it shows why the root pointer, which has no
 descent version, needed one.
-
-Each new passing configuration has a `*_Reach.cfg` that must be violated:
-it shows that the configuration still reaches the race its fix handles.
-`run-all-stages.sh` runs the bug demonstrations and these guards after the
-stages.
 
 Stage 15 models `next()` after a failed step for key_view keys without a
 heap. A step writes bytes into `keybuf_` before checks that can fail, and
@@ -104,7 +104,24 @@ bash spec/tla/run-all-stages.sh
 ```
 
 Requirements: Java (for TLC), `~/tools/tla/tla2tools.jar`.
-Each stage uses 4 GB heap, 4 workers, 5-minute timeout.
+Each stage uses 4 GB heap, 4 workers, 5-minute timeout. The script then runs
+the bug demonstrations. Each `*_BugDemo*.cfg` config drops a safeguard that
+the code has or adds a fault that it lacks, and shows what goes wrong.
+`ARTTreeMaintenance_NoAncestorCollapse.cfg`, like the current insert, leaves
+an ancestor collapsible after a prefix split below it, and so violates
+`WellFormed`. `OLCUpsertErase_BugDemo_RestartOnMatch.cfg` adds a restart when
+the versions match once the writer has stopped, to show that Stage 20's
+`UpsertProgress` catches an upsert livelock past the version bound, where
+every fair behavior of `OLCUpsertErase.cfg` ends. Last, the script runs the
+reachability guards, the `*_Reach.cfg` configs. Each new passing configuration
+has one that must be violated: it shows that the configuration still reaches
+the race its fix handles. `OLCUpsertErase_Reach.cfg` instead checks a temporal
+property that any fair behavior violates, to show that `UpsertProgress` has
+behaviors to check. The script passes each demonstration and guard only if TLC
+reports the violation it names for that config, and fails on any `.cfg` file
+here that it does not run or that checks a temporal property under a
+`CONSTRAINT` or `ACTION_CONSTRAINT`, which can make the property pass without
+checking anything.
 
 ## Key Invariants
 
@@ -126,5 +143,8 @@ Stage 12 verifies sequential correctness of tree maintenance:
 - Well-formedness: no single-child I4 unless prefix overflow blocks collapse
 - Key preservation: every inserted key not yet removed is reachable
 - No orphans: every node is reachable from root
+- Keys only at leaves: keys are prefix-free, as the code requires, so no node
+  that holds a key has children
 - Correct chain identification: longest single-child I4 sequence above leaf
-- Correct collapse: an I4 collapses when the prefix fits
+- Correct collapse: an I4 collapses when the prefix fits, and no prefix
+  outgrows `PrefixCapacity`
