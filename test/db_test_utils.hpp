@@ -62,15 +62,21 @@ extern template class unodb::olc_db<unodb::key_view, std::uint64_t>;
 
 namespace unodb::test {
 
+/// True for any olc_db specialization, with or without a heap.
 template <class TestDb>
-constexpr bool is_olc_db =
-    std::is_same_v<TestDb, unodb::olc_db<typename TestDb::key_type,
-                                         typename TestDb::value_type>>;
+constexpr bool is_olc_db = false;
 
+/// \copydoc is_olc_db
+template <typename Key, typename Value, typename HeapTag>
+constexpr bool is_olc_db<unodb::olc_db<Key, Value, HeapTag>> = true;
+
+/// True for any mutex_db specialization, with or without a heap.
 template <class TestDb>
-constexpr bool is_mutex_db =
-    std::is_same_v<TestDb, unodb::mutex_db<typename TestDb::key_type,
-                                           typename TestDb::value_type>>;
+constexpr bool is_mutex_db = false;
+
+/// \copydoc is_mutex_db
+template <typename Key, typename Value, typename HeapTag>
+constexpr bool is_mutex_db<unodb::mutex_db<Key, Value, HeapTag>> = true;
 
 template <class TestDb>
 using thread = typename std::conditional_t<is_olc_db<TestDb>,
@@ -685,10 +691,12 @@ class [[nodiscard]] tree_verifier final {
       unodb::key_encoder kbuf;
       for (const auto& [key, value] : values) {
         std::ignore = value;
-        typename Db::get_result result;
+        std::optional<std::uint64_t> result;
         if constexpr (is_olc_db<Db>) {
           const quiescent_state_on_scope_exit qsbr_after_get{};
           result = (*test_db_).get(*key);
+        } else if constexpr (is_mutex_db<Db>) {
+          result = (*test_db_).get(*key).first;
         } else {
           result = (*test_db_).get(*key);
         }
@@ -924,8 +932,8 @@ extern template class tree_verifier<key_view_u64val_mutex_db>;
 extern template class tree_verifier<key_view_u64val_olc_db>;
 
 // Heap-backed types (olc_db has full support; db/mutex_db via delegation).
-// extern template class tree_verifier<heap_db>;  // TODO: db shrink path
-// extern template class tree_verifier<heap_mutex_db>;  // TODO: db shrink path
+extern template class tree_verifier<heap_db>;
+extern template class tree_verifier<heap_mutex_db>;
 extern template class tree_verifier<heap_olc_db>;
 
 }  // namespace unodb::test

@@ -98,9 +98,11 @@ class ARTKeyViewFullChainTest : public ::testing::Test {
   }
 };
 
-using ARTTypes = ::testing::Types<
-    unodb::test::key_view_u64val_db, unodb::test::key_view_u64val_mutex_db,
-    unodb::test::key_view_u64val_olc_db, unodb::test::heap_olc_db>;
+using ARTTypes =
+    ::testing::Types<unodb::test::key_view_u64val_db,
+                     unodb::test::key_view_u64val_mutex_db,
+                     unodb::test::key_view_u64val_olc_db, unodb::test::heap_db,
+                     unodb::test::heap_mutex_db, unodb::test::heap_olc_db>;
 
 UNODB_TYPED_TEST_SUITE(ARTKeyViewFullChainTest, ARTTypes)
 
