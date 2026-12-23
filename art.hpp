@@ -1529,8 +1529,7 @@ detail::node_ptr* impl_helpers::add_or_choose_subtree(
 
     if constexpr (!std::is_same_v<INode, inode_256<Key, Value, HeapTag>>) {
       if (UNODB_DETAIL_UNLIKELY(children_count == INode::capacity)) {
-        if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path ||
-                      art_policy<Key, Value, HeapTag>::has_heap) {
+        if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path) {
           const auto chain_start =
               static_cast<tree_depth<basic_art_key<Key>>>(depth + 1);
           if (chain_start < k.size()) {
@@ -1563,8 +1562,7 @@ detail::node_ptr* impl_helpers::add_or_choose_subtree(
         return child;
       }
     }
-    if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path ||
-                  art_policy<Key, Value, HeapTag>::has_heap) {
+    if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path) {
       const auto chain_start =
           static_cast<tree_depth<basic_art_key<Key>>>(depth + 1);
       if (chain_start < k.size()) {
