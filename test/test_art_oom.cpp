@@ -704,6 +704,45 @@ UNODB_TYPED_TEST(ARTKeyViewOOMTest, BuildChainMultiNode) {
       [](unodb::test::tree_verifier<TypeParam>&) {});
 }
 
+// Remove a key reached through a chain from a minimum-size I16.  The remove
+// unlinks the chain from the I16 by shrinking it to an I4, which allocates.
+// OOM on that allocation must leave the tree unchanged: the chain and its
+// value are still reachable, so the remove must not have freed them yet.
+UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode16) {
+  const auto v = unodb::test::get_test_value<TypeParam>(0);
+  const auto v_long = unodb::test::get_test_value<TypeParam>(1);
+
+  unodb::key_encoder enc1;
+  unodb::key_encoder enc2;
+  unodb::key_encoder enc3;
+  unodb::key_encoder enc4;
+  unodb::key_encoder enc_long;
+  const auto short1 = unodb::test_data::make_short_key(enc1, 1);
+  const auto short2 = unodb::test_data::make_short_key(enc2, 2);
+  const auto short3 = unodb::test_data::make_short_key(enc3, 3);
+  const auto short4 = unodb::test_data::make_short_key(enc4, 4);
+  const auto long_key = unodb::test_data::make_key(enc_long, 0x10, 1);
+
+  oom_test<TypeParam>(
+      2,
+      [&](unodb::test::tree_verifier<TypeParam>& verifier) {
+        verifier.insert(short1, v);
+        verifier.insert(short2, v);
+        verifier.insert(short3, v);
+        verifier.insert(short4, v);
+        verifier.insert(long_key, v_long);
+      },
+      [&](unodb::test::tree_verifier<TypeParam>& verifier) {
+        verifier.remove(long_key);
+      },
+      [&](unodb::test::tree_verifier<TypeParam>& verifier) {
+        UNODB_ASSERT_TRUE(verifier.get_db().get(long_key).has_value());
+      },
+      [&](unodb::test::tree_verifier<TypeParam>& verifier) {
+        verifier.check_absent_keys({long_key});
+      });
+}
+
 // ===================================================================
 // bulk_load OOM tests — strong exception guarantee: tree stays empty
 // ===================================================================

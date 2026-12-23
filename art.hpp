@@ -2111,19 +2111,25 @@ UNODB_DETAIL_DISABLE_MSVC_WARNING(26815) bool db<
       return true;
     }
 
-    // Single-child inode (chain node).  Reclaim leaf and chain,
-    // then walk up cleaning any further empty chains.
-    if constexpr (!art_policy::can_eliminate_leaf) {
-      auto* const leaf{child_val.template ptr<leaf_type*>()};
-      const auto rl{art_policy::reclaim_leaf_on_scope_exit(leaf, *this)};
-    }
-    {
-      const auto ri{art_policy::make_db_inode_unique_ptr(
-          node_val.template ptr<inode_4*>(), *this)};
-    }
+    // Single-child inode (chain node).  Walk up past every further empty
+    // chain node to the first ancestor that keeps other children, unlink the
+    // chain there, and only then reclaim the leaf and the chain nodes.  The
+    // ancestor's shrink allocates a node and can throw: until it succeeds the
+    // tree still points to the chain, so nothing may be freed yet.
+    boost::container::small_vector<inode_4*, 32> dead_chain;
+    dead_chain.push_back(node_val.template ptr<inode_4*>());
+    const auto reclaim_chain = [&]() noexcept {
+      if constexpr (!art_policy::can_eliminate_leaf) {
+        auto* const leaf{child_val.template ptr<leaf_type*>()};
+        const auto rl{art_policy::reclaim_leaf_on_scope_exit(leaf, *this)};
+      }
+      for (auto* const chain_node : dead_chain) {
+        const auto ri{art_policy::make_db_inode_unique_ptr(chain_node, *this)};
 #ifdef UNODB_DETAIL_WITH_STATS
-    account_shrinking_inode<node_type::I4>();
+        account_shrinking_inode<node_type::I4>();
 #endif
+      }
+    };
 
     while (!stack.empty()) {
       const auto entry = stack.back();
@@ -2134,13 +2140,7 @@ UNODB_DETAIL_DISABLE_MSVC_WARNING(26815) bool db<
       const auto pcount = pinode->get_children_count();
 
       if (pcount == 1 && ptype == node_type::I4) {
-        {
-          const auto ri{art_policy::make_db_inode_unique_ptr(
-              parent_val.template ptr<inode_4*>(), *this)};
-        }
-#ifdef UNODB_DETAIL_WITH_STATS
-        account_shrinking_inode<node_type::I4>();
-#endif
+        dead_chain.push_back(parent_val.template ptr<inode_4*>());
         continue;
       }
 
@@ -2161,12 +2161,14 @@ UNODB_DETAIL_DISABLE_MSVC_WARNING(26815) bool db<
           const auto parent_prefix_len = pi4->get_key_prefix().length();
           if (child_prefix_len + parent_prefix_len + 1 >=
               detail::key_prefix_capacity) {
+            reclaim_chain();
             return true;
           }
           remaining_inode->get_key_prefix().prepend(pi4->get_key_prefix(),
                                                     remaining_iter.key_byte);
         } else if constexpr (art_policy::can_eliminate_key_in_leaf) {
           // Keyless leaf: don't collapse — keep the chain intact.
+          reclaim_chain();
           return true;
         }
         *entry.slot = remaining;
@@ -2209,11 +2211,13 @@ UNODB_DETAIL_DISABLE_MSVC_WARNING(26815) bool db<
       } else {
         pinode->remove_child_entry(ptype, entry.child_i);
       }
+      reclaim_chain();
       return true;
     }
 
     // Stack empty — chain was the root.
     root = nullptr;
+    reclaim_chain();
     return true;
   }
 }
