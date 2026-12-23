@@ -704,32 +704,30 @@ UNODB_TYPED_TEST(ARTKeyViewOOMTest, BuildChainMultiNode) {
       [](unodb::test::tree_verifier<TypeParam>&) {});
 }
 
-// Remove a key reached through a chain from a minimum-size I16.  The remove
-// unlinks the chain from the I16 by shrinking it to an I4, which allocates.
-// OOM on that allocation must leave the tree unchanged: the chain and its
-// value are still reachable, so the remove must not have freed them yet.
-UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode16) {
+// Remove a key reached through a chain from a minimum-size inode: the root
+// holds n_short one-byte keys and one long key, which sits below a chain I4.
+// The remove unlinks the chain from the root by shrinking the root (I16 to
+// I4, I48 to I16 or I256 to I48), which allocates one node.  OOM on that
+// allocation must leave the tree unchanged: the chain and its value are
+// still reachable, so the remove must not have freed them yet.
+template <class TypeParam>
+void remove_chain_shrink_oom_test(unsigned n_short) {
   const auto v = unodb::test::get_test_value<TypeParam>(0);
   const auto v_long = unodb::test::get_test_value<TypeParam>(1);
 
-  unodb::key_encoder enc1;
-  unodb::key_encoder enc2;
-  unodb::key_encoder enc3;
-  unodb::key_encoder enc4;
+  std::vector<unodb::key_encoder> encs(n_short);
+  std::vector<unodb::key_view> short_keys;
+  short_keys.reserve(n_short);
+  for (unsigned i = 0; i < n_short; ++i)
+    short_keys.push_back(unodb::test_data::make_short_key(
+        encs[i], static_cast<std::uint8_t>(i + 1)));
   unodb::key_encoder enc_long;
-  const auto short1 = unodb::test_data::make_short_key(enc1, 1);
-  const auto short2 = unodb::test_data::make_short_key(enc2, 2);
-  const auto short3 = unodb::test_data::make_short_key(enc3, 3);
-  const auto short4 = unodb::test_data::make_short_key(enc4, 4);
-  const auto long_key = unodb::test_data::make_key(enc_long, 0x10, 1);
+  const auto long_key = unodb::test_data::make_key(enc_long, 0xF0, 1);
 
   oom_test<TypeParam>(
       2,
       [&](unodb::test::tree_verifier<TypeParam>& verifier) {
-        verifier.insert(short1, v);
-        verifier.insert(short2, v);
-        verifier.insert(short3, v);
-        verifier.insert(short4, v);
+        for (const auto k : short_keys) verifier.insert(k, v);
         verifier.insert(long_key, v_long);
       },
       [&](unodb::test::tree_verifier<TypeParam>& verifier) {
@@ -741,6 +739,18 @@ UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode16) {
       [&](unodb::test::tree_verifier<TypeParam>& verifier) {
         verifier.check_absent_keys({long_key});
       });
+}
+
+UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode16) {
+  remove_chain_shrink_oom_test<TypeParam>(4);
+}
+
+UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode48) {
+  remove_chain_shrink_oom_test<TypeParam>(16);
+}
+
+UNODB_TYPED_TEST(ARTKeyViewOOMTest, RemoveChainShrinkNode256) {
+  remove_chain_shrink_oom_test<TypeParam>(48);
 }
 
 // ===================================================================
