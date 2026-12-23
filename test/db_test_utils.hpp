@@ -701,8 +701,11 @@ class [[nodiscard]] tree_verifier final {
           result = (*test_db_).get(*key);
         }
         UNODB_ASSERT_TRUE(result.has_value());
+        // UNODB_ASSERT_TRUE returns on an empty result.
+        UNODB_DETAIL_DISABLE_MSVC_WARNING(26829)
         UNODB_DETAIL_DISABLE_MSVC_WARNING(26830)
         const auto tid = *result;
+        UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
         UNODB_DETAIL_RESTORE_MSVC_WARNINGS()
         kbuf.reset();
         const auto recovered = heap_.extract_key(tid, kbuf);
