@@ -39,7 +39,7 @@ namespace unodb {
 
 namespace detail {
 
-template <typename Key, typename Value>
+template <typename Key, typename Value, typename HeapTag = void>
 class inode;
 
 template <typename Key, typename Value, typename HeapTag = void>
@@ -90,7 +90,7 @@ struct impl_helpers;
 /// ART policy configuration.
 template <typename Key, typename Value, typename HeapTag = void>
 using inode_defs =
-    basic_inode_def<inode<Key, Value>, inode_4<Key, Value, HeapTag>,
+    basic_inode_def<inode<Key, Value, HeapTag>, inode_4<Key, Value, HeapTag>,
                     inode_16<Key, Value, HeapTag>,
                     inode_48<Key, Value, HeapTag>,
                     inode_256<Key, Value, HeapTag>>;
@@ -117,8 +117,8 @@ using art_policy =
 ///
 /// Provides common functionality for inode_4, inode_16, inode_48, and
 /// inode_256.
-template <typename Key, typename Value>
-using inode_base = basic_inode_impl<art_policy<Key, Value>>;
+template <typename Key, typename Value, typename HeapTag = void>
+using inode_base = basic_inode_impl<art_policy<Key, Value, HeapTag>>;
 
 /// Leaf node type for non-thread-safe ART.
 ///
@@ -130,8 +130,8 @@ using leaf_type = basic_leaf<leaf_key_type<Key, Value>, node_header>;
 ///
 /// Serves as a common base for all internal node types, allowing polymorphic
 /// access to inode_4, inode_16, inode_48, and inode_256.
-template <typename Key, typename Value>
-class inode : public inode_base<Key, Value> {};
+template <typename Key, typename Value, typename HeapTag>
+class inode : public inode_base<Key, Value, HeapTag> {};
 
 /// Forward declarations of bulk_load algorithm and helpers.
 template <typename Db, typename Fork, typename RandomIt>
@@ -170,7 +170,7 @@ class db final {
   using get_result = std::optional<value_type>;
 
   /// Base class type for internal nodes.
-  using inode_base = detail::inode_base<Key, Value>;
+  using inode_base = detail::inode_base<Key, Value, HeapTag>;
 
   /// Internal encoded key type used for tree operations.
   using art_key_type = detail::basic_art_key<Key>;
@@ -517,7 +517,8 @@ class db final {
     ///
     /// \pre The iterator MUST be valid().
     [[nodiscard]] get_key_result get_key() const
-        noexcept(!art_policy::has_heap);
+        noexcept(!art_policy::has_heap ||
+                 detail::nothrow_extract_key_v<HeapTag, Value>);
 
     /// Return the value_view associated with the current position of
     /// the iterator.
@@ -1016,7 +1017,7 @@ class db final {
   using header_type = typename art_policy::header_type;
 
   /// Internal node base type.
-  using inode_type = detail::inode<Key, Value>;
+  using inode_type = detail::inode<Key, Value, HeapTag>;
 
   /// Node type with 4 children.
   using inode_4 = detail::inode_4<Key, Value, HeapTag>;
@@ -1468,7 +1469,8 @@ detail::node_ptr* impl_helpers::add_or_choose_subtree(
 
     if constexpr (!std::is_same_v<INode, inode_256<Key, Value, HeapTag>>) {
       if (UNODB_DETAIL_UNLIKELY(children_count == INode::capacity)) {
-        if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path) {
+        if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path ||
+                      art_policy<Key, Value, HeapTag>::has_heap) {
           const auto chain_start =
               static_cast<tree_depth<basic_art_key<Key>>>(depth + 1);
           if (chain_start < k.size()) {
@@ -1505,7 +1507,8 @@ detail::node_ptr* impl_helpers::add_or_choose_subtree(
         return child;
       }
     }
-    if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path) {
+    if constexpr (art_policy<Key, Value, HeapTag>::full_key_in_inode_path ||
+                  art_policy<Key, Value, HeapTag>::has_heap) {
       const auto chain_start =
           static_cast<tree_depth<basic_art_key<Key>>>(depth + 1);
       if (chain_start < k.size()) {
@@ -1904,7 +1907,8 @@ bool db<Key, Value, HeapTag>::insert_internal_key_view(art_key_type insert_key,
     const auto key_prefix_length{key_prefix.length()};
     const auto shared_prefix_len{key_prefix.get_shared_length(remaining_key)};
     if (shared_prefix_len < key_prefix_length) {
-      if constexpr (art_policy::full_key_in_inode_path) {
+      if constexpr (art_policy::full_key_in_inode_path ||
+                    art_policy::has_heap) {
         const auto chain_start =
             static_cast<tree_depth_type>(depth + shared_prefix_len + 1);
         if (chain_start < insert_key.size()) {
@@ -2580,7 +2584,8 @@ UNODB_DETAIL_DISABLE_GCC_WARNING("-Wsuggest-attribute=pure")
 template <typename Key, typename Value, typename HeapTag>
 typename db<Key, Value, HeapTag>::iterator::get_key_result
 db<Key, Value, HeapTag>::iterator::get_key() const
-    noexcept(!art_policy::has_heap) {
+    noexcept(!art_policy::has_heap ||
+             detail::nothrow_extract_key_v<HeapTag, Value>) {
   UNODB_DETAIL_ASSERT(valid());  // by contract
   if constexpr (art_policy::full_key_in_inode_path) {
     return transient_key_view{keybuf_.get_key_view()};
