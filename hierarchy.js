@@ -185,6 +185,7 @@ var hierarchy =
         [ "anonymous_namespace{test_art_concurrency.cpp}::ARTChainConcurrencyTest< Db >", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1ARTChainConcurrencyTest.html", null ]
       ] ],
       [ "anonymous_namespace{test_art_concurrency.cpp}::OLCIteratorStepRestart< Db >", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCIteratorStepRestart.html", null ],
+      [ "anonymous_namespace{test_art_concurrency.cpp}::OLCKeyExtendsStoredKey< Db >", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html", null ],
       [ "anonymous_namespace{test_art_concurrency.cpp}::OLCRemoveDescentVsSplit< Db >", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html", null ],
       [ "anonymous_namespace{test_art_heap.cpp}::HeapArtTest", "classanonymous__namespace_02test__art__heap_8cpp_03_1_1HeapArtTest.html", null ],
       [ "anonymous_namespace{test_art_iter.cpp}::ARTIteratorTest< Db >", "classanonymous__namespace_02test__art__iter_8cpp_03_1_1ARTIteratorTest.html", null ],

@@ -15,11 +15,13 @@ var searchData=
   ['set_5fvalue_5fbit_5fby_5fci_12',['set_value_bit_by_ci',['../classunodb_1_1detail_1_1basic__inode__48.html#a6720b4f2204346f2cd49ebc333a5e71e',1,'unodb::detail::basic_inode_48']]],
   ['shared_5flen_13',['shared_len',['../unionunodb_1_1detail_1_1key__prefix__snapshot.html#a58553dcc2c569190cfe83d831d12fca4',1,'unodb::detail::key_prefix_snapshot::shared_len()'],['../unionunodb_1_1detail_1_1key__prefix.html#a22f5e3b38d809435bb6d7832d0e8e9ca',1,'unodb::detail::key_prefix::shared_len()']]],
   ['shift_5fright_14',['shift_right',['../structunodb_1_1detail_1_1basic__art__key.html#a883f9d04af426ae51af3b3f8b6c0026d',1,'unodb::detail::basic_art_key']]],
-  ['single_5fthread_5fmode_15',['single_thread_mode',['../structunodb_1_1qsbr__state.html#a34cec6a5c7739cb36a3df6041e45e118',1,'unodb::qsbr_state']]],
-  ['size_16',['size',['../structunodb_1_1detail_1_1basic__art__key.html#a1e070387a8d6335076f3d14bad7e7b25',1,'unodb::detail::basic_art_key::size()'],['../classunodb_1_1qsbr__ptr__span.html#af4b7a52caa50542b41f000781c49e195',1,'unodb::qsbr_ptr_span::size()']]],
-  ['size_5fbytes_17',['size_bytes',['../classunodb_1_1key__encoder.html#a073ecee2db9797158b058ce56b2c8a3b',1,'unodb::key_encoder::size_bytes()'],['../classunodb_1_1detail_1_1key__buffer.html#a802f979bb3d3afe56a901e57bf1aa590',1,'unodb::detail::key_buffer::size_bytes()']]],
-  ['spin_5fwait_5floop_5fbody_18',['spin_wait_loop_body',['../namespaceunodb.html#adf5c8f3a365ce28271526c3ef0ca4237',1,'unodb']]],
-  ['store_19',['store',['../classunodb_1_1in__critical__section.html#ad57cdf663ee959fae3d4ea595f046556',1,'unodb::in_critical_section']]],
-  ['sync_20',['sync',['../namespaceunodb_1_1detail.html#a7bf28df832c285adf829796f831670e7',1,'unodb::detail']]],
-  ['sync_5fpoint_5fguard_21',['sync_point_guard',['../structunodb_1_1test_1_1sync__point__guard.html#adac0f917c82d6cab396986ea3da7f188',1,'unodb::test::sync_point_guard::sync_point_guard()'],['../structsync__point__guard.html#adac0f917c82d6cab396986ea3da7f188',1,'sync_point_guard::sync_point_guard()']]]
+  ['short_5finode_5fkey_15',['short_inode_key',['../namespaceanonymous__namespace_02test__art__concurrency_8cpp_03.html#aa0253f9f729854eb57a3c43e492cf8e0',1,'anonymous_namespace{test_art_concurrency.cpp}']]],
+  ['single_5fthread_5fmode_16',['single_thread_mode',['../structunodb_1_1qsbr__state.html#a34cec6a5c7739cb36a3df6041e45e118',1,'unodb::qsbr_state']]],
+  ['size_17',['size',['../structunodb_1_1detail_1_1basic__art__key.html#a1e070387a8d6335076f3d14bad7e7b25',1,'unodb::detail::basic_art_key::size()'],['../classunodb_1_1qsbr__ptr__span.html#af4b7a52caa50542b41f000781c49e195',1,'unodb::qsbr_ptr_span::size()']]],
+  ['size_5fbytes_18',['size_bytes',['../classunodb_1_1key__encoder.html#a073ecee2db9797158b058ce56b2c8a3b',1,'unodb::key_encoder::size_bytes()'],['../classunodb_1_1detail_1_1key__buffer.html#a802f979bb3d3afe56a901e57bf1aa590',1,'unodb::detail::key_buffer::size_bytes()']]],
+  ['spin_5fwait_5floop_5fbody_19',['spin_wait_loop_body',['../namespaceunodb.html#adf5c8f3a365ce28271526c3ef0ca4237',1,'unodb']]],
+  ['store_20',['store',['../classunodb_1_1in__critical__section.html#ad57cdf663ee959fae3d4ea595f046556',1,'unodb::in_critical_section']]],
+  ['stored_5fvalue_21',['stored_value',['../classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html#ae94fb3e85128f2fc03f4c779b1c7f14e',1,'anonymous_namespace{test_art_key_view_full_chain.cpp}::ARTKeyViewFullChainTest']]],
+  ['sync_22',['sync',['../namespaceunodb_1_1detail.html#a7bf28df832c285adf829796f831670e7',1,'unodb::detail']]],
+  ['sync_5fpoint_5fguard_23',['sync_point_guard',['../structunodb_1_1test_1_1sync__point__guard.html#adac0f917c82d6cab396986ea3da7f188',1,'unodb::test::sync_point_guard::sync_point_guard()'],['../structsync__point__guard.html#adac0f917c82d6cab396986ea3da7f188',1,'sync_point_guard::sync_point_guard()']]]
 ];

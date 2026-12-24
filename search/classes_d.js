@@ -17,6 +17,7 @@ var searchData=
   ['olc_5finode_5f4_3c_20std_3a_3auint64_5ft_2c_20unodb_3a_3avalue_5fview_20_3e_14',['olc_inode_4&lt; std::uint64_t, unodb::value_view &gt;',['../classunodb_1_1detail_1_1olc__inode__4.html',1,'unodb::detail']]],
   ['olc_5fnode_5fheader_15',['olc_node_header',['../structunodb_1_1detail_1_1olc__node__header.html',1,'unodb::detail']]],
   ['olciteratorsteprestart_16',['OLCIteratorStepRestart',['../classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCIteratorStepRestart.html',1,'anonymous_namespace{test_art_concurrency.cpp}']]],
-  ['olcremovedescentvssplit_17',['OLCRemoveDescentVsSplit',['../classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html',1,'anonymous_namespace{test_art_concurrency.cpp}']]],
-  ['optimistic_5flock_18',['optimistic_lock',['../classunodb_1_1optimistic__lock.html',1,'unodb']]]
+  ['olckeyextendsstoredkey_17',['OLCKeyExtendsStoredKey',['../classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html',1,'anonymous_namespace{test_art_concurrency.cpp}']]],
+  ['olcremovedescentvssplit_18',['OLCRemoveDescentVsSplit',['../classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html',1,'anonymous_namespace{test_art_concurrency.cpp}']]],
+  ['optimistic_5flock_19',['optimistic_lock',['../classunodb_1_1optimistic__lock.html',1,'unodb']]]
 ];

@@ -492,6 +492,9 @@ constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>inod
 <tr class="memitem:affc8b95ba28447fc6a8d1e9b117affd4" id="r_affc8b95ba28447fc6a8d1e9b117affd4"><td class="memItemLeft" align="right" valign="top"><a id="affc8b95ba28447fc6a8d1e9b117affd4" name="affc8b95ba28447fc6a8d1e9b117affd4"></a>
 <a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_before_remove_child_read</b></td></tr>
 <tr class="memdesc:affc8b95ba28447fc6a8d1e9b117affd4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in remove_or_choose_subtree before it read-locks the child for the key byte: an inode it descends to or a leaf it checks for removal. <br /></td></tr>
+<tr class="memitem:a1ba6d6bf79f8f3ce0383c9d9dc45b6ae" id="r_a1ba6d6bf79f8f3ce0383c9d9dc45b6ae"><td class="memItemLeft" align="right" valign="top"><a id="a1ba6d6bf79f8f3ce0383c9d9dc45b6ae" name="a1ba6d6bf79f8f3ce0383c9d9dc45b6ae"></a>
+<a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_before_remove_value_bit_read</b></td></tr>
+<tr class="memdesc:a1ba6d6bf79f8f3ce0383c9d9dc45b6ae"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in remove_or_choose_subtree after it has loaded the child and checked the node, before it reads whether the child's slot holds a packed value. <br /></td></tr>
 <tr class="memitem:a2e6203678bcb07288de6264830cbf6f6" id="r_a2e6203678bcb07288de6264830cbf6f6"><td class="memItemLeft" align="right" valign="top"><a id="a2e6203678bcb07288de6264830cbf6f6" name="a2e6203678bcb07288de6264830cbf6f6"></a>
 <a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_before_chain_value_bit_read</b></td></tr>
 <tr class="memdesc:a2e6203678bcb07288de6264830cbf6f6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_remove_key_view's chain-I4 branch after it has loaded the child and checked the node, before it reads whether the child's slot holds a packed value. <br /></td></tr>
@@ -502,6 +505,9 @@ constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>inod
 <a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_before_nonfull_chain_guard</b></td></tr>
 <tr class="memitem:a1cc41b2c725d11c732404ebf131cccf2" id="r_a1cc41b2c725d11c732404ebf131cccf2"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1cc41b2c725d11c732404ebf131cccf2">sync_after_upsert_dup_found</a></td></tr>
 <tr class="memdesc:a1cc41b2c725d11c732404ebf131cccf2"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_upsert after duplicate detected and value read, before version checks.  <br /></td></tr>
+<tr class="memitem:a859c5bbe9bc5df1632da45562edda7b8" id="r_a859c5bbe9bc5df1632da45562edda7b8"><td class="memItemLeft" align="right" valign="top"><a id="a859c5bbe9bc5df1632da45562edda7b8" name="a859c5bbe9bc5df1632da45562edda7b8"></a>
+<a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_after_insert_dup_found</b></td></tr>
+<tr class="memdesc:a859c5bbe9bc5df1632da45562edda7b8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_insert after it finds a packed value in the slot for the key byte and checks the node, before it checks the parent. <br /></td></tr>
 <tr class="memitem:a5980ad085163decf721480249868e098" id="r_a5980ad085163decf721480249868e098"><td class="memItemLeft" align="right" valign="top"><a id="a5980ad085163decf721480249868e098" name="a5980ad085163decf721480249868e098"></a>
 <a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><b>sync_after_prefix_length_load</b></td></tr>
 <tr class="memdesc:a5980ad085163decf721480249868e098"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in <a class="el" href="classunodb_1_1olc__db.html#a4385888747cc65b7fb8eb7fbb934a644" title="Match inode&#39;s key prefix against remaining_key on an optimistic descent.">olc_db::match_key_prefix()</a>, on every OLC descent and seek, after it reads an inode's key prefix length and before it compares the prefix with the key. <br /></td></tr>
@@ -511,6 +517,8 @@ constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>inod
 <tr class="memdesc:a04bf116b24f61d8f2bafbc22fd4d3e8b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_upsert_erase's <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024" title="Non-owning view of key bytes, copied into index upon insertion.">key_view</a> descent before it reads an inode's key prefix.  <br /></td></tr>
 <tr class="memitem:a8fa121039b1aad40f0a443552e0f43c3" id="r_a8fa121039b1aad40f0a443552e0f43c3"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8fa121039b1aad40f0a443552e0f43c3">sync_in_upsert_before_node_lock</a></td></tr>
 <tr class="memdesc:a8fa121039b1aad40f0a443552e0f43c3"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_upsert at the top of each descent step, after the parent's check and before the node is read-locked.  <br /></td></tr>
+<tr class="memitem:a588726c013a7e3dc2dc8ee25de71ce9b" id="r_a588726c013a7e3dc2dc8ee25de71ce9b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a588726c013a7e3dc2dc8ee25de71ce9b">sync_in_insert_before_node_lock</a></td></tr>
+<tr class="memdesc:a588726c013a7e3dc2dc8ee25de71ce9b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_insert at the top of each descent step, after the parent's check and before the node is read-locked.  <br /></td></tr>
 <tr class="memitem:aada5ce747dd62e72186ca3ba3e2dee0d" id="r_aada5ce747dd62e72186ca3ba3e2dee0d"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aada5ce747dd62e72186ca3ba3e2dee0d">sync_in_get_after_parent_unlock</a></td></tr>
 <tr class="memdesc:aada5ce747dd62e72186ca3ba3e2dee0d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Sync point: fires in try_get after a node is read-locked and its parent's read lock is released, before the node's key prefix is read.  <br /></td></tr>
 <tr class="memitem:a63ee2964b72704fff38d4a2b1cf6a0e4" id="r_a63ee2964b72704fff38d4a2b1cf6a0e4"><td class="memItemLeft" align="right" valign="top"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a63ee2964b72704fff38d4a2b1cf6a0e4">sync_in_scan_after_parent_unlock</a></td></tr>
@@ -724,7 +732,7 @@ template&lt;typename Key, typename Value, class INode, typename HeapTag&gt; </di
 <b>Initial value:</b><div class="fragment"><div class="line"> </div>
 <div class="line">    <a class="code hl_class" href="classunodb_1_1detail_1_1basic__db__inode__deleter.html">unodb::detail::basic_db_inode_deleter</a>&lt;INode,</div>
 <div class="line">                                          <a class="code hl_class" href="classunodb_1_1olc__db.html">unodb::olc_db&lt;Key, Value, HeapTag&gt;</a>&gt;</div>
-<div class="ttc" id="aclassunodb_1_1olc__db_html"><div class="ttname"><a href="classunodb_1_1olc__db.html">unodb::olc_db</a></div><div class="ttdoc">A thread-safe Adaptive Radix Tree that is synchronized using optimistic lock coupling.</div><div class="ttdef"><b>Definition</b> olc_art.hpp:268</div></div>
+<div class="ttc" id="aclassunodb_1_1olc__db_html"><div class="ttname"><a href="classunodb_1_1olc__db.html">unodb::olc_db</a></div><div class="ttdoc">A thread-safe Adaptive Radix Tree that is synchronized using optimistic lock coupling.</div><div class="ttdef"><b>Definition</b> olc_art.hpp:282</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -807,10 +815,10 @@ template&lt;typename Key, typename Value, typename HeapTag = void&gt; </div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1inode__16.html">inode_16&lt;Key, Value, HeapTag&gt;</a>,</div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1inode__48.html">inode_48&lt;Key, Value, HeapTag&gt;</a>,</div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1inode__256.html">inode_256&lt;Key, Value, HeapTag&gt;</a>&gt;</div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1inode__16_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__16.html">unodb::detail::inode_16</a></div><div class="ttdoc">Internal node with 16 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1312</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__256.html">unodb::detail::inode_256</a></div><div class="ttdoc">Internal node with 256 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1398</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__48.html">unodb::detail::inode_48</a></div><div class="ttdoc">Internal node with 48 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1352</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1inode__4_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__4.html">unodb::detail::inode_4</a></div><div class="ttdoc">Internal node with 4 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1264</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1inode__16_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__16.html">unodb::detail::inode_16</a></div><div class="ttdoc">Internal node with 16 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1319</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__256.html">unodb::detail::inode_256</a></div><div class="ttdoc">Internal node with 256 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1405</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__48.html">unodb::detail::inode_48</a></div><div class="ttdoc">Internal node with 48 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1359</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1inode__4_html"><div class="ttname"><a href="classunodb_1_1detail_1_1inode__4.html">unodb::detail::inode_4</a></div><div class="ttdoc">Internal node with 4 children for non-thread-safe ART.</div><div class="ttdef"><b>Definition</b> art.hpp:1271</div></div>
 <div class="ttc" id="astructunodb_1_1detail_1_1basic__inode__def_html"><div class="ttname"><a href="structunodb_1_1detail_1_1basic__inode__def.html">unodb::detail::basic_inode_def</a></div><div class="ttdoc">Metaprogramming struct listing all concrete internal node types.</div><div class="ttdef"><b>Definition</b> art_internal_impl.hpp:682</div></div>
 </div><!-- fragment -->
 <p>Type definitions bundle for all internal node types. </p>
@@ -922,12 +930,12 @@ template&lt;typename Key, typename Value, typename HeapTag = void&gt; </div>
 <div class="line">                     <a class="code hl_class" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">unodb::optimistic_lock::read_critical_section</a>,</div>
 <div class="line">                     <a class="code hl_typedef" href="#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a>, olc_inode_defs, <a class="code hl_class" href="classunodb_1_1detail_1_1db__inode__qsbr__deleter.html">db_inode_qsbr_deleter</a>,</div>
 <div class="line">                     <a class="code hl_class" href="classunodb_1_1detail_1_1db__leaf__qsbr__deleter.html">db_leaf_qsbr_deleter</a>, HeapTag&gt;</div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1db__inode__qsbr__deleter_html"><div class="ttname"><a href="classunodb_1_1detail_1_1db__inode__qsbr__deleter.html">unodb::detail::db_inode_qsbr_deleter</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1489</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1db__leaf__qsbr__deleter_html"><div class="ttname"><a href="classunodb_1_1detail_1_1db__leaf__qsbr__deleter.html">unodb::detail::db_leaf_qsbr_deleter</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1509</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1db__inode__qsbr__deleter_html"><div class="ttname"><a href="classunodb_1_1detail_1_1db__inode__qsbr__deleter.html">unodb::detail::db_inode_qsbr_deleter</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1503</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1db__leaf__qsbr__deleter_html"><div class="ttname"><a href="classunodb_1_1detail_1_1db__leaf__qsbr__deleter.html">unodb::detail::db_leaf_qsbr_deleter</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1523</div></div>
 <div class="ttc" id="aclassunodb_1_1in__critical__section_html"><div class="ttname"><a href="classunodb_1_1in__critical__section.html">unodb::in_critical_section</a></div><div class="ttdoc">Gloss for the atomic semantics used to guard loads and stores.</div><div class="ttdef"><b>Definition</b> optimistic_lock.hpp:894</div></div>
 <div class="ttc" id="aclassunodb_1_1optimistic__lock_1_1read__critical__section_html"><div class="ttname"><a href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">unodb::optimistic_lock::read_critical_section</a></div><div class="ttdoc">Read critical section (RCS) that stores the lock version at the read lock time and checks it against ...</div><div class="ttdef"><b>Definition</b> optimistic_lock.hpp:452</div></div>
 <div class="ttc" id="aclassunodb_1_1optimistic__lock_html"><div class="ttname"><a href="classunodb_1_1optimistic__lock.html">unodb::optimistic_lock</a></div><div class="ttdoc">Version-based optimistic lock that supports single-writer/multiple-readers concurrency without shared...</div><div class="ttdef"><b>Definition</b> optimistic_lock.hpp:282</div></div>
-<div class="ttc" id="anamespaceunodb_1_1detail_html_a9e28ff64643d7b21856f2d58d5b51721"><div class="ttname"><a href="#a9e28ff64643d7b21856f2d58d5b51721">unodb::detail::olc_node_ptr</a></div><div class="ttdeci">basic_node_ptr&lt; olc_node_header &gt; olc_node_ptr</div><div class="ttdoc">Node pointer type for OLC ART.</div><div class="ttdef"><b>Definition</b> olc_art.hpp:182</div></div>
+<div class="ttc" id="anamespaceunodb_1_1detail_html_a9e28ff64643d7b21856f2d58d5b51721"><div class="ttname"><a href="#a9e28ff64643d7b21856f2d58d5b51721">unodb::detail::olc_node_ptr</a></div><div class="ttdeci">basic_node_ptr&lt; olc_node_header &gt; olc_node_ptr</div><div class="ttdoc">Node pointer type for OLC ART.</div><div class="ttdef"><b>Definition</b> olc_art.hpp:196</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -987,10 +995,10 @@ template&lt;typename Key, typename Value, typename HeapTag = void&gt; </div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1olc__inode__16.html">olc_inode_16&lt;Key, Value, HeapTag&gt;</a>,</div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1olc__inode__48.html">olc_inode_48&lt;Key, Value, HeapTag&gt;</a>,</div>
 <div class="line">                    <a class="code hl_class" href="classunodb_1_1detail_1_1olc__inode__256.html">olc_inode_256&lt;Key, Value, HeapTag&gt;</a>&gt;</div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__16_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__16.html">unodb::detail::olc_inode_16</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1764</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__256.html">unodb::detail::olc_inode_256</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:2015</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__48.html">unodb::detail::olc_inode_48</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1893</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__4_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__4.html">unodb::detail::olc_inode_4</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1650</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__16_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__16.html">unodb::detail::olc_inode_16</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1798</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__256.html">unodb::detail::olc_inode_256</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:2049</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__48.html">unodb::detail::olc_inode_48</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1927</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__4_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__4.html">unodb::detail::olc_inode_4</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1684</div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2239,6 +2247,31 @@ template&lt;typename Heap, typename Value&gt; </div>
 
 <p>Sync point: fires on each slot of the <a class="el" href="classunodb_1_1detail_1_1basic__inode__48.html" title="Internal node with 17-48 children (N48).">basic_inode_48</a> / <a class="el" href="classunodb_1_1detail_1_1basic__inode__256.html" title="Internal node with 49-256 children (N256).">basic_inode_256</a> begin()/last() scans, before the occupancy test. </p>
 <p>Lets a test park a reader mid-scan while a writer relocates the node's occupancy set past the scan cursor, which is what makes the <a class="el" href="classunodb_1_1detail_1_1basic__inode__impl.html#a71635c68333ed8b5a98b4beca50d0dba" title="Returned by begin() and last() when every child slot was observed empty.">basic_inode_impl::torn_read_result</a> path deterministic. Unlike the sync points in <a class="el" href="olc__art_8hpp.html" title="Concurrent Adaptive Radix Tree based on Optimistic Lock Coupling.">olc_art.hpp</a>, this one sits in code shared with the single-threaded <a class="el" href="classunodb_1_1db.html" title="A non-thread-safe implementation of the Adaptive Radix Tree (ART).">unodb::db</a> instantiation. </p>
+
+</div>
+</div>
+<a id="a588726c013a7e3dc2dc8ee25de71ce9b" name="a588726c013a7e3dc2dc8ee25de71ce9b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a588726c013a7e3dc2dc8ee25de71ce9b">&#9670;&#160;</a></span>sync_in_insert_before_node_lock</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">sync_point</a> unodb::detail::sync_in_insert_before_node_lock</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Sync point: fires in try_insert at the top of each descent step, after the parent's check and before the node is read-locked. </p>
+<p>Fires once per node on the path, the root first. </p>
 
 </div>
 </div>

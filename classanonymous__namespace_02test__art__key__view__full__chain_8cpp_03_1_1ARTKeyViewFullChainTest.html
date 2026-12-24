@@ -113,8 +113,13 @@ static constexpr std::uint64_t&#160;</td><td class="memItemRight" valign="bottom
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-pro-methods" class="groupheader"><a id="pro-methods" name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a8efe3e3a3701097e2f9f7e52aac7c2d9" id="r_a8efe3e3a3701097e2f9f7e52aac7c2d9"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8efe3e3a3701097e2f9f7e52aac7c2d9">do_insert</a> (Db &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> k, typename Db::value_type v)</td></tr>
-<tr class="memdesc:a8efe3e3a3701097e2f9f7e52aac7c2d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert helper: for heap types, assigns a unique tuple_id (ignoring the caller's value) and registers the key with the heap.  <br /></td></tr>
+<tr class="memitem:a8efe3e3a3701097e2f9f7e52aac7c2d9" id="r_a8efe3e3a3701097e2f9f7e52aac7c2d9"><td class="memItemLeft" align="right" valign="top"><a id="a8efe3e3a3701097e2f9f7e52aac7c2d9" name="a8efe3e3a3701097e2f9f7e52aac7c2d9"></a>
+bool&#160;</td><td class="memItemRight" valign="bottom"><b>do_insert</b> (Db &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> k, typename Db::value_type v)</td></tr>
+<tr class="memdesc:a8efe3e3a3701097e2f9f7e52aac7c2d9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert helper: inserts <em class="arg">k</em> with stored_value(k, v). <br /></td></tr>
+<tr class="memitem:ae94fb3e85128f2fc03f4c779b1c7f14e" id="r_ae94fb3e85128f2fc03f4c779b1c7f14e"><td class="memItemLeft" align="right" valign="top">Db::value_type&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae94fb3e85128f2fc03f4c779b1c7f14e">stored_value</a> (<a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> k, typename Db::value_type v)</td></tr>
+<tr class="memdesc:ae94fb3e85128f2fc03f4c779b1c7f14e"><td class="mdescLeft">&#160;</td><td class="mdescRight">For heap types, assigns a unique tuple_id (ignoring <em class="arg">v</em>), registers <em class="arg">k</em> with the heap, and returns the tuple_id.  <br /></td></tr>
+<tr class="memitem:a1e5731cd139d766dfb31230ddcb42a6c" id="r_a1e5731cd139d766dfb31230ddcb42a6c"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a1e5731cd139d766dfb31230ddcb42a6c">assert_upsert_splits_prefix</a> (<a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> new_key, std::uint64_t new_inode4s)</td></tr>
+<tr class="memdesc:a1e5731cd139d766dfb31230ddcb42a6c"><td class="mdescLeft">&#160;</td><td class="mdescRight">In a new Db, insert 0x00 × 7, 0x01 and 0x00 × 7, 0x02, whose root inode4 then has the prefix 0x00 × 7, and upsert <em class="arg">new_key</em>, which splits that prefix and adds <em class="arg">new_inode4s</em> inode4s.  <br /></td></tr>
 <tr class="memitem:a435d8966dc434491d55a5bc50593e2f7" id="r_a435d8966dc434491d55a5bc50593e2f7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a435d8966dc434491d55a5bc50593e2f7">make_db</a> (std::optional&lt; Db &gt; &amp;db)</td></tr>
 <tr class="memdesc:a435d8966dc434491d55a5bc50593e2f7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Create a Db instance, forwarding the heap for heap-backed types.  <br /></td></tr>
 </table><table class="memberdecls">
@@ -128,8 +133,8 @@ std::uint64_t&#160;</td><td class="memItemRight" valign="bottom"><b>next_tuple_i
 <tr class="memdesc:a5cf7894c7fb3dca95c65841be5c25fb8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Next tuple_id for heap mode (auto-incremented per insert). <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a8efe3e3a3701097e2f9f7e52aac7c2d9" name="a8efe3e3a3701097e2f9f7e52aac7c2d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8efe3e3a3701097e2f9f7e52aac7c2d9">&#9670;&#160;</a></span>do_insert()</h2>
+<a id="a1e5731cd139d766dfb31230ddcb42a6c" name="a1e5731cd139d766dfb31230ddcb42a6c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1e5731cd139d766dfb31230ddcb42a6c">&#9670;&#160;</a></span>assert_upsert_splits_prefix()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -140,19 +145,14 @@ template&lt;class Db&gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">bool anonymous_namespace{test_art_key_view_full_chain.cpp}<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">::ARTKeyViewFullChainTest</a>&lt; Db &gt;::do_insert </td>
+          <td class="memname">void anonymous_namespace{test_art_key_view_full_chain.cpp}<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">::ARTKeyViewFullChainTest</a>&lt; Db &gt;::assert_upsert_splits_prefix </td>
           <td>(</td>
-          <td class="paramtype">Db &amp;</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+          <td class="paramtype"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a></td>          <td class="paramname"><span class="paramname"><em>new_key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a></td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
-        </tr>
-        <tr>
-          <td class="paramkey"></td>
-          <td></td>
-          <td class="paramtype">typename Db::value_type</td>          <td class="paramname"><span class="paramname"><em>v</em></span>&#160;)</td>
+          <td class="paramtype">std::uint64_t</td>          <td class="paramname"><span class="paramname"><em>new_inode4s</em></span>&#160;)</td>
         </tr>
       </table>
   </td>
@@ -162,8 +162,8 @@ template&lt;class Db&gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p>Insert helper: for heap types, assigns a unique tuple_id (ignoring the caller's value) and registers the key with the heap. </p>
-<p>For non-heap types, passes through unchanged. </p>
+<p>In a new Db, insert 0x00 × 7, 0x01 and 0x00 × 7, 0x02, whose root inode4 then has the prefix 0x00 × 7, and upsert <em class="arg">new_key</em>, which splits that prefix and adds <em class="arg">new_inode4s</em> inode4s. </p>
+<p>Check that all three keys hold their values, and that remove() then removes <em class="arg">new_key</em> and keeps the other two. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
 
 </div>
 </div>
@@ -194,6 +194,40 @@ template&lt;class Db&gt; </div>
 
 <p>Create a Db instance, forwarding the heap for heap-backed types. </p>
 <p>Uses std::optional because Db is non-movable and requires conditional constructor arguments. </p>
+
+</div>
+</div>
+<a id="ae94fb3e85128f2fc03f4c779b1c7f14e" name="ae94fb3e85128f2fc03f4c779b1c7f14e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae94fb3e85128f2fc03f4c779b1c7f14e">&#9670;&#160;</a></span>stored_value()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Db&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">Db::value_type anonymous_namespace{test_art_key_view_full_chain.cpp}<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">::ARTKeyViewFullChainTest</a>&lt; Db &gt;::stored_value </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a></td>          <td class="paramname"><span class="paramname"><em>k</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">typename Db::value_type</td>          <td class="paramname"><span class="paramname"><em>v</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel protected">protected</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>For heap types, assigns a unique tuple_id (ignoring <em class="arg">v</em>), registers <em class="arg">k</em> with the heap, and returns the tuple_id. </p>
+<p>For non-heap types, returns <em class="arg">v</em> unchanged. </p>
 
 </div>
 </div>

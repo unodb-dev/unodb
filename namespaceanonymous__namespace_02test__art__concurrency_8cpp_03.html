@@ -116,6 +116,8 @@ Classes</h2></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__key__pair.html" title="key_a and key_b of the chain tests: make_deep_chain_key() keys with tag 0x10 that differ only in thei...">chain_key_pair</a>'s keys and a sibling with tag 0x20, which setup inserts beside key_a's chain below Root-I4: the one-byte key 0x20, or the <a class="el" href="#ac986ab23046d17b2bee3ddde4cd92414" title="Encode the KeySize-byte chain test key with tag and last byte last into buf: make_key_26(),...">make_deep_chain_key()</a> key with last byte 0x01.  <a href="structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__keys__beside__sib.html#details">More...</a><br /></td></tr>
 <tr class="memitem:first_5Fentry" id="r_first_5Fentry"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry.html">first_entry</a></td></tr>
 <tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">What T1's scan saw first: whether the iterator was valid, and a copy of its key and value.  <a href="structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry.html#details">More...</a><br /></td></tr>
+<tr class="memitem:OLCKeyExtendsStoredKey" id="r_OLCKeyExtendsStoredKey"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html">OLCKeyExtendsStoredKey</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Fixture of the OLC tests of a remove of a key that extends a stored key.  <a href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html#details">More...</a><br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-typedef-members" class="groupheader"><a id="typedef-members" name="typedef-members"></a>
 Typedefs</h2></td></tr>
@@ -129,10 +131,10 @@ using&#160;</td><td class="memItemRight" valign="bottom"><b>key_list</b> = std::
 <tr class="memitem:ae9960a26428d57b45e4745d47b65ae3f" id="r_ae9960a26428d57b45e4745d47b65ae3f"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae9960a26428d57b45e4745d47b65ae3f">ChainConcurrentTypes</a></td></tr>
 <tr class="memdesc:ae9960a26428d57b45e4745d47b65ae3f"><td class="mdescLeft">&#160;</td><td class="mdescRight">The database types the chain concurrency tests run against.  <br /></td></tr>
 <tr class="memitem:a38f88d3b0eea5425eeec11eab237aa47" id="r_a38f88d3b0eea5425eeec11eab237aa47"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a38f88d3b0eea5425eeec11eab237aa47">OLCKeyViewTypes</a></td></tr>
-<tr class="memdesc:a38f88d3b0eea5425eeec11eab237aa47"><td class="mdescLeft">&#160;</td><td class="mdescRight">The OLC key_view databases without a heap, which <a class="el" href="#ab319223ea2c944cde10d512702d7206e" title="Insert key_a, then t2_key if action is t2_action::remove, then sibs into a Db, each with its own valu...">assert_remove_keeps_other_keys()</a> and <a class="el" href="#a9a14efd9832a59519a75eb7c26620557" title="Insert from_key, the three step keys and u_key, each padded to key_size bytes, into a Db.">assert_step_reseeks_to_current_key()</a> default-construct.  <br /></td></tr>
-<tr class="memitem:a950bb955ba7c20c0f888f0eed2500d50" id="r_a950bb955ba7c20c0f888f0eed2500d50"><td class="memItemLeft" align="right" valign="top"><a id="a950bb955ba7c20c0f888f0eed2500d50" name="a950bb955ba7c20c0f888f0eed2500d50"></a>
-using&#160;</td><td class="memItemRight" valign="bottom"><b>vis_upsert_db</b> = unodb::test::key_view_u64val_olc_db</td></tr>
-<tr class="memdesc:a950bb955ba7c20c0f888f0eed2500d50"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tree of the value-in-slot upsert tests. <br /></td></tr>
+<tr class="memdesc:a38f88d3b0eea5425eeec11eab237aa47"><td class="mdescLeft">&#160;</td><td class="mdescRight">The OLC key_view databases without a heap, which <a class="el" href="#a537e68bc4a870ca31398ffd3cc0e19dc" title="Insert key_a unless key_a_is is t1_key_kind::absent, then t2_key if action is t2_action::remove,...">assert_remove_keeps_other_keys()</a> and <a class="el" href="#a9a14efd9832a59519a75eb7c26620557" title="Insert from_key, the three step keys and u_key, each padded to key_size bytes, into a Db.">assert_step_reseeks_to_current_key()</a> default-construct.  <br /></td></tr>
+<tr class="memitem:a28beb6e2db9443f8b57a824e5dab5531" id="r_a28beb6e2db9443f8b57a824e5dab5531"><td class="memItemLeft" align="right" valign="top"><a id="a28beb6e2db9443f8b57a824e5dab5531" name="a28beb6e2db9443f8b57a824e5dab5531"></a>
+using&#160;</td><td class="memItemRight" valign="bottom"><b>vis_write_db</b> = unodb::test::key_view_u64val_olc_db</td></tr>
+<tr class="memdesc:a28beb6e2db9443f8b57a824e5dab5531"><td class="mdescLeft">&#160;</td><td class="mdescRight">The tree of the value-in-slot write tests. <br /></td></tr>
 <tr class="memitem:aaababf3e8d2a0fc9d4a826e4a98c2e3d" id="r_aaababf3e8d2a0fc9d4a826e4a98c2e3d"><td class="memTemplParams" colspan="2">template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a64b8e3">unodb::node_type</a> ExpectedType&gt; </td></tr>
 <tr class="memitem:aaababf3e8d2a0fc9d4a826e4a98c2e3d template"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaababf3e8d2a0fc9d4a826e4a98c2e3d">torn_read_inode_type</a></td></tr>
 <tr class="memdesc:aaababf3e8d2a0fc9d4a826e4a98c2e3d"><td class="mdescLeft">&#160;</td><td class="mdescRight">The inode type a scenario exercises, selected by node type rather than by a bare child count at the call site.  <br /></td></tr>
@@ -142,7 +144,11 @@ Enumerations</h2></td></tr>
 <tr class="memitem:a0f56da1512a521cdb141c9c170073c26" id="r_a0f56da1512a521cdb141c9c170073c26"><td class="memItemLeft" align="right" valign="top"><a id="a0f56da1512a521cdb141c9c170073c26" name="a0f56da1512a521cdb141c9c170073c26"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0f56da1512a521cdb141c9c170073c26">t2_action</a> : std::uint8_t { <b>insert</b>
 , <b>remove</b>
  }</td></tr>
-<tr class="memdesc:a0f56da1512a521cdb141c9c170073c26"><td class="mdescLeft">&#160;</td><td class="mdescRight">What T2 does with its key in <a class="el" href="#ab319223ea2c944cde10d512702d7206e" title="Insert key_a, then t2_key if action is t2_action::remove, then sibs into a Db, each with its own valu...">assert_remove_keeps_other_keys()</a>. <br /></td></tr>
+<tr class="memdesc:a0f56da1512a521cdb141c9c170073c26"><td class="mdescLeft">&#160;</td><td class="mdescRight">What T2 does with its key in <a class="el" href="#a537e68bc4a870ca31398ffd3cc0e19dc" title="Insert key_a unless key_a_is is t1_key_kind::absent, then t2_key if action is t2_action::remove,...">assert_remove_keeps_other_keys()</a>. <br /></td></tr>
+<tr class="memitem:ace9bb92f1782f53a56c51c9b5388b318" id="r_ace9bb92f1782f53a56c51c9b5388b318"><td class="memItemLeft" align="right" valign="top"><a id="ace9bb92f1782f53a56c51c9b5388b318" name="ace9bb92f1782f53a56c51c9b5388b318"></a>enum class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ace9bb92f1782f53a56c51c9b5388b318">t1_key_kind</a> : std::uint8_t { <b>stored</b>
+, <b>absent</b>
+ }</td></tr>
+<tr class="memdesc:ace9bb92f1782f53a56c51c9b5388b318"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether T1's key is stored before T1 removes it. <br /></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 id="header-func-members" class="groupheader"><a id="func-members" name="func-members"></a>
 Functions</h2></td></tr>
@@ -210,9 +216,9 @@ template&lt;class Db&gt; </td></tr>
 <tr class="memdesc:a69daef341361f101be321028ead3fdee"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode a 33-byte key: <em class="arg">tag</em>, <em class="arg">word1</em>, two chain_key_fillers, and chain_key_filler with its last byte replaced by <em class="arg">last</em>.  <br /></td></tr>
 <tr class="memitem:a034483537a005e6d50ae048309cbf2fa" id="r_a034483537a005e6d50ae048309cbf2fa"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a034483537a005e6d50ae048309cbf2fa">make_key_35</a> (<a class="el" href="classunodb_1_1key__encoder.html">unodb::key_encoder</a> &amp;enc, std::uint8_t tag)</td></tr>
 <tr class="memdesc:a034483537a005e6d50ae048309cbf2fa"><td class="mdescLeft">&#160;</td><td class="mdescRight">Encode a 35-byte key: <em class="arg">tag</em>, four chain_key_fillers, chain_key_filler_byte and key_a_last_byte.  <br /></td></tr>
-<tr class="memitem:ab319223ea2c944cde10d512702d7206e" id="r_ab319223ea2c944cde10d512702d7206e"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
-<tr class="memitem:ab319223ea2c944cde10d512702d7206e template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ab319223ea2c944cde10d512702d7206e">assert_remove_keeps_other_keys</a> (<a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;point, unsigned expected_hits, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> key_a, std::span&lt; const <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> &gt; sibs, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> t2_key, <a class="el" href="#a0f56da1512a521cdb141c9c170073c26">t2_action</a> action=t2_action::insert, void(*post_check)(const Db &amp;)=nullptr)</td></tr>
-<tr class="memdesc:ab319223ea2c944cde10d512702d7206e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert <em class="arg">key_a</em>, then <em class="arg">t2_key</em> if <em class="arg">action</em> is t2_action::remove, then <em class="arg">sibs</em> into a <em class="arg">Db</em>, each with its own value.  <br /></td></tr>
+<tr class="memitem:a537e68bc4a870ca31398ffd3cc0e19dc" id="r_a537e68bc4a870ca31398ffd3cc0e19dc"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
+<tr class="memitem:a537e68bc4a870ca31398ffd3cc0e19dc template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a537e68bc4a870ca31398ffd3cc0e19dc">assert_remove_keeps_other_keys</a> (<a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;point, unsigned expected_hits, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> key_a, std::span&lt; const <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> &gt; sibs, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> t2_key, <a class="el" href="#a0f56da1512a521cdb141c9c170073c26">t2_action</a> action=t2_action::insert, void(*post_check)(const Db &amp;)=nullptr, <a class="el" href="#ace9bb92f1782f53a56c51c9b5388b318">t1_key_kind</a> key_a_is=t1_key_kind::stored)</td></tr>
+<tr class="memdesc:a537e68bc4a870ca31398ffd3cc0e19dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert <em class="arg">key_a</em> unless <em class="arg">key_a_is</em> is t1_key_kind::absent, then <em class="arg">t2_key</em> if <em class="arg">action</em> is t2_action::remove, then <em class="arg">sibs</em> into a <em class="arg">Db</em>, each with its own value.  <br /></td></tr>
 <tr class="memitem:af9a3291526d4993d52971bbdd1fb8784" id="r_af9a3291526d4993d52971bbdd1fb8784"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af9a3291526d4993d52971bbdd1fb8784">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitRootChainTopRemovesKey)</td></tr>
 <tr class="memdesc:af9a3291526d4993d52971bbdd1fb8784"><td class="mdescLeft">&#160;</td><td class="mdescRight">key_a's chain is the whole tree, and its top's prefix is the tag.  <br /></td></tr>
 <tr class="memitem:afb3092720f9b9c4301472838c15f9e85" id="r_afb3092720f9b9c4301472838c15f9e85"><td class="memItemLeft" align="right" valign="top"><a id="afb3092720f9b9c4301472838c15f9e85" name="afb3092720f9b9c4301472838c15f9e85"></a>
@@ -223,6 +229,32 @@ template&lt;class Db&gt; </td></tr>
 <tr class="memitem:a959e787434064613431a47640ab2553d" id="r_a959e787434064613431a47640ab2553d"><td class="memItemLeft" align="right" valign="top"><a id="a959e787434064613431a47640ab2553d" name="a959e787434064613431a47640ab2553d"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitChainTopBelowInodeKeepsSibling)</td></tr>
 <tr class="memdesc:a959e787434064613431a47640ab2553d"><td class="mdescLeft">&#160;</td><td class="mdescRight">SplitChainTopBelowInodeRemovesKey with a second sibling that T1's walk two bytes short would reach instead of key_a, and remove. <br /></td></tr>
+<tr class="memitem:aa0253f9f729854eb57a3c43e492cf8e0" id="r_aa0253f9f729854eb57a3c43e492cf8e0"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; std::byte, 5 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa0253f9f729854eb57a3c43e492cf8e0">short_inode_key</a> (std::uint8_t last) noexcept</td></tr>
+<tr class="memdesc:aa0253f9f729854eb57a3c43e492cf8e0"><td class="mdescLeft">&#160;</td><td class="mdescRight">The five-byte key below_inode_tag, chain_key_filler_byte × 3, <em class="arg">last</em>.  <br /></td></tr>
+<tr class="memitem:a918eac1e2d9b03c9c90b67b79e07e5ba" id="r_a918eac1e2d9b03c9c90b67b79e07e5ba"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
+<tr class="memitem:a918eac1e2d9b03c9c90b67b79e07e5ba template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba">assert_remove_restarts_after_short_inode_split</a> (std::uint8_t key_a_last, unsigned expected_hits, std::span&lt; const <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> &gt; sibs={}, <a class="el" href="#ace9bb92f1782f53a56c51c9b5388b318">t1_key_kind</a> key_a_is=t1_key_kind::stored)</td></tr>
+<tr class="memdesc:a918eac1e2d9b03c9c90b67b79e07e5ba"><td class="mdescLeft">&#160;</td><td class="mdescRight">Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(<em class="arg">key_a_last</em>) and <em class="arg">sibs</em>.  <br /></td></tr>
+<tr class="memitem:a0add4497f94cc4d09128875a3fb6daa7" id="r_a0add4497f94cc4d09128875a3fb6daa7"><td class="memItemLeft" align="right" valign="top"><a id="a0add4497f94cc4d09128875a3fb6daa7" name="a0add4497f94cc4d09128875a3fb6daa7"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitInodeBelowInodeNoChildRestarts)</td></tr>
+<tr class="memdesc:a0add4497f94cc4d09128875a3fb6daa7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in key_a_last_byte and a sibling short_inode_key(short_sib_last_byte), so that S is not a chain node and its old-depth walk finds no child at chain_key_filler_byte: the no-child exit's unlock of R restarts it. <br /></td></tr>
+<tr class="memitem:aaf471a3212c5bedf07d8757e8b94e2da" id="r_aaf471a3212c5bedf07d8757e8b94e2da"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaf471a3212c5bedf07d8757e8b94e2da">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitInodeBelowInodeDescentRestarts)</td></tr>
+<tr class="memdesc:aaf471a3212c5bedf07d8757e8b94e2da"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in key_a_last_byte and a sibling below_inode_tag, chain_key_filler_byte × 5, key_a_last_byte, whose last two bytes sit in an I4 C at S's chain_key_filler_byte slot.  <br /></td></tr>
+<tr class="memitem:a68f83b03468c19641c4c79802355ba51" id="r_a68f83b03468c19641c4c79802355ba51"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a68f83b03468c19641c4c79802355ba51">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitMinSizeInodeBelowInodeValueRemovalRestarts)</td></tr>
+<tr class="memdesc:a68f83b03468c19641c4c79802355ba51"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> removing the absent key that ends in key_a_last_byte, with S over short_inode_key(key_a_last_byte) and short_inode_key(short_sib_last_byte): S is at its minimum size, and the old-depth walk reaches the min-size value removal, whose check of R restarts it.  <br /></td></tr>
+<tr class="memitem:ae2f143f14cca1196490c1c28a10085b6" id="r_ae2f143f14cca1196490c1c28a10085b6"><td class="memItemLeft" align="right" valign="top"><a id="ae2f143f14cca1196490c1c28a10085b6" name="ae2f143f14cca1196490c1c28a10085b6"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitInodeBelowInodeValueRemovalRestarts)</td></tr>
+<tr class="memdesc:ae2f143f14cca1196490c1c28a10085b6"><td class="mdescLeft">&#160;</td><td class="mdescRight">As SplitMinSizeInodeBelowInodeValueRemovalRestarts, with a third key short_inode_key(0x06) in S, so that the old-depth walk reaches the value removal from an I4 above its minimum size. <br /></td></tr>
+<tr class="memitem:a2adf630b8667ca154275828e8d2dbedd" id="r_a2adf630b8667ca154275828e8d2dbedd"><td class="memItemLeft" align="right" valign="top"><a id="a2adf630b8667ca154275828e8d2dbedd" name="a2adf630b8667ca154275828e8d2dbedd"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitChainBottomBelowInodeNoChildRestarts)</td></tr>
+<tr class="memdesc:a2adf630b8667ca154275828e8d2dbedd"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in key_a_last_byte and no sibling, so that S is a one-child chain node whose old-depth walk finds no child at chain_key_filler_byte: the chain branch's no-child exit's unlock of R restarts it. <br /></td></tr>
+<tr class="memitem:ac6d702364e808d14b808e61af9891deb" id="r_ac6d702364e808d14b808e61af9891deb"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac6d702364e808d14b808e61af9891deb">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitChainBottomBelowInodeCutRestarts)</td></tr>
+<tr class="memdesc:ac6d702364e808d14b808e61af9891deb"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> removing the absent key that ends in key_a_last_byte, with no sibling, so that S is a one-child chain node over short_inode_key(key_a_last_byte): the old-depth walk reaches that key's slot with no key bytes left, and the chain cut's upgrade of R's read lock restarts it.  <br /></td></tr>
+<tr class="memitem:aad150d2207a96578f88d720f2376e712" id="r_aad150d2207a96578f88d720f2376e712"><td class="memItemLeft" align="right" valign="top"><a id="aad150d2207a96578f88d720f2376e712" name="aad150d2207a96578f88d720f2376e712"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitChainBottomBelowInodeRejectRestarts)</td></tr>
+<tr class="memdesc:aad150d2207a96578f88d720f2376e712"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in chain_key_filler_byte and no sibling, so that S is a one-child chain node whose old-depth walk reaches key_a's own slot with key bytes left over: the chain branch's reject exit's unlock of R restarts it. <br /></td></tr>
+<tr class="memitem:aee414a615ed7aa81a87c3930928015d1" id="r_aee414a615ed7aa81a87c3930928015d1"><td class="memItemLeft" align="right" valign="top"><a id="aee414a615ed7aa81a87c3930928015d1" name="aee414a615ed7aa81a87c3930928015d1"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a>, SplitInodeBelowInodeRejectRestarts)</td></tr>
+<tr class="memdesc:aee414a615ed7aa81a87c3930928015d1"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in key_a_last_byte and a sibling short_inode_key(chain_key_filler_byte), so that S is not a chain node and its old-depth walk reaches the sibling's keyless leaf or packed value with key bytes left over: the reject exit's unlock of R restarts it. <br /></td></tr>
 <tr class="memitem:a275196ad8e238d02ec823404f51fc0cc" id="r_a275196ad8e238d02ec823404f51fc0cc"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a275196ad8e238d02ec823404f51fc0cc">UNODB_TEST</a> (OLCChainValueBitVsInsert, RemoveRestarts)</td></tr>
 <tr class="memdesc:a275196ad8e238d02ec823404f51fc0cc"><td class="mdescLeft">&#160;</td><td class="mdescRight">T1 removes chain_key, whose value is the only child of a chain I4 at 0x10 below Root-I4, and parks before it reads the value bit of that child's slot.  <br /></td></tr>
 <tr class="memitem:aeb9eacebd4c447b2575e4c0783a18b37" id="r_aeb9eacebd4c447b2575e4c0783a18b37"><td class="memTemplParams" colspan="2">template&lt;class Db, class Op&gt; </td></tr>
@@ -346,13 +378,34 @@ template&lt;class Iterator&gt; </td></tr>
 <tr class="memdesc:a0010f8b506914f5fc58e3aba88dc2471"><td class="mdescLeft">&#160;</td><td class="mdescRight">SK8: as SK5, with T1 upserting short_key_b and erasing it.  <br /></td></tr>
 <tr class="memitem:adde752101568a36f6d88be7c594a9a11" id="r_adde752101568a36f6d88be7c594a9a11"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adde752101568a36f6d88be7c594a9a11">UNODB_TEST</a> (OLCI4CollapseVsShortKey, RemoveMismatchRestarts)</td></tr>
 <tr class="memdesc:adde752101568a36f6d88be7c594a9a11"><td class="mdescLeft">&#160;</td><td class="mdescRight">SK9: as SK2, with T1 removing short_key_b.  <br /></td></tr>
-<tr class="memitem:ad74f24bfd660a4cfe011a2b011a25bda" id="r_ad74f24bfd660a4cfe011a2b011a25bda"><td class="memTemplParams" colspan="2">template&lt;class Interleaved&gt; </td></tr>
-<tr class="memitem:ad74f24bfd660a4cfe011a2b011a25bda template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ad74f24bfd660a4cfe011a2b011a25bda">assert_upsert_restarts_before_lambda</a> (<a class="el" href="#a950bb955ba7c20c0f888f0eed2500d50">vis_upsert_db</a> &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> new_key, unsigned expected_hits, const Interleaved &amp;interleaved)</td></tr>
-<tr class="memdesc:ad74f24bfd660a4cfe011a2b011a25bda"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run an upsert of <em class="arg">new_key</em> with value 4 on <em class="arg">db</em>, parked at the top of its descent step at the node below Root-I4, after checking Root-I4, while T2 runs <em class="arg">interleaved</em>, which rewrites that node's prefix so that <em class="arg">new_key</em> now reaches another key's value slot.  <br /></td></tr>
+<tr class="memitem:adcd1e1b3ac8dc2c223025e4b4aca5e82" id="r_adcd1e1b3ac8dc2c223025e4b4aca5e82"><td class="memTemplParams" colspan="2">template&lt;class Write, class Interleaved&gt; </td></tr>
+<tr class="memitem:adcd1e1b3ac8dc2c223025e4b4aca5e82 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adcd1e1b3ac8dc2c223025e4b4aca5e82">assert_value_slot_write_restarts</a> (<a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> new_key, unsigned expected_hits, <a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;before_node_lock, <a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;dup_found, const Write &amp;write, const Interleaved &amp;interleaved)</td></tr>
+<tr class="memdesc:adcd1e1b3ac8dc2c223025e4b4aca5e82"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run <em class="arg">write</em>, which writes <em class="arg">new_key</em> to <em class="arg">db</em> with the value it is passed and returns whether it inserted, parked at its second <em class="arg">before_node_lock</em> hit, at the top of its descent step at the node below Root-I4 after checking Root-I4, while T2 runs <em class="arg">interleaved</em>, which rewrites that node's prefix so that <em class="arg">new_key</em> now reaches another key's value slot.  <br /></td></tr>
+<tr class="memitem:a0d6dffbd7374714fb792de32a9e26385" id="r_a0d6dffbd7374714fb792de32a9e26385"><td class="memTemplParams" colspan="2">template&lt;class Interleaved&gt; </td></tr>
+<tr class="memitem:a0d6dffbd7374714fb792de32a9e26385 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a0d6dffbd7374714fb792de32a9e26385">assert_upsert_restarts_before_lambda</a> (<a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> new_key, unsigned expected_hits, const Interleaved &amp;interleaved)</td></tr>
+<tr class="memdesc:a0d6dffbd7374714fb792de32a9e26385"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#adcd1e1b3ac8dc2c223025e4b4aca5e82" title="Run write, which writes new_key to db with the value it is passed and returns whether it inserted,...">assert_value_slot_write_restarts()</a> with an upsert, at try_upsert's sync points, that also checks that the upsert restarted before it called its lambda.  <br /></td></tr>
+<tr class="memitem:a4efd42fbf093c62911ec68194af4bc42" id="r_a4efd42fbf093c62911ec68194af4bc42"><td class="memTemplParams" colspan="2">template&lt;class RunT1&gt; </td></tr>
+<tr class="memitem:a4efd42fbf093c62911ec68194af4bc42 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4efd42fbf093c62911ec68194af4bc42">run_value_slot_write_vs_i4_collapse</a> (const RunT1 &amp;run_t1)</td></tr>
+<tr class="memdesc:a4efd42fbf093c62911ec68194af4bc42"><td class="mdescLeft">&#160;</td><td class="mdescRight">On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty prefix and the values of 05 07 and 05 08 in its slots, and at 10 a 26-byte key's chain.  <br /></td></tr>
+<tr class="memitem:a3c3702fa6d913b8c916dd0c4cc77ae61" id="r_a3c3702fa6d913b8c916dd0c4cc77ae61"><td class="memTemplParams" colspan="2">template&lt;class RunT1&gt; </td></tr>
+<tr class="memitem:a3c3702fa6d913b8c916dd0c4cc77ae61 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a3c3702fa6d913b8c916dd0c4cc77ae61">run_value_slot_write_vs_prefix_split</a> (const RunT1 &amp;run_t1)</td></tr>
+<tr class="memdesc:a3c3702fa6d913b8c916dd0c4cc77ae61"><td class="mdescLeft">&#160;</td><td class="mdescRight">On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and 05 01 02 08 in its slots, and at 10 a 26-byte key's chain.  <br /></td></tr>
 <tr class="memitem:a7d0888e3561501b66b753d60c07cb0ca" id="r_a7d0888e3561501b66b753d60c07cb0ca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7d0888e3561501b66b753d60c07cb0ca">UNODB_TEST</a> (OLCI4CollapseVsUpsert, RestartsBeforeLambda)</td></tr>
-<tr class="memdesc:a7d0888e3561501b66b753d60c07cb0ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">UC1: on olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty prefix and the values of 05 07 and 05 08 in its slots, and at 10 a 26-byte key's chain.  <br /></td></tr>
+<tr class="memdesc:a7d0888e3561501b66b753d60c07cb0ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">UC1: <a class="el" href="#a4efd42fbf093c62911ec68194af4bc42" title="On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty pr...">run_value_slot_write_vs_i4_collapse()</a> with T1 upserting 05 05 07.  <br /></td></tr>
+<tr class="memitem:a660a4db8ca608f033bc1478a173a8ecd" id="r_a660a4db8ca608f033bc1478a173a8ecd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a660a4db8ca608f033bc1478a173a8ecd">UNODB_TEST</a> (OLCI4CollapseVsUpsert, RestartsBeforeAssertOnLongerKey)</td></tr>
+<tr class="memdesc:a660a4db8ca608f033bc1478a173a8ecd"><td class="mdescLeft">&#160;</td><td class="mdescRight">UC2: as UC1, but T1 upserts 05 05 07 01, which reaches 05 07's slot with a byte left over.  <br /></td></tr>
 <tr class="memitem:adc4078f54aa771334ea6fe9e127faac8" id="r_adc4078f54aa771334ea6fe9e127faac8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#adc4078f54aa771334ea6fe9e127faac8">UNODB_TEST</a> (OLCPrefixSplitVsUpsert, RestartsBeforeLambda)</td></tr>
-<tr class="memdesc:adc4078f54aa771334ea6fe9e127faac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">US1: on olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and 05 01 02 08 in its slots, and at 10 a 26-byte key's chain.  <br /></td></tr>
+<tr class="memdesc:adc4078f54aa771334ea6fe9e127faac8"><td class="mdescLeft">&#160;</td><td class="mdescRight">US1: <a class="el" href="#a3c3702fa6d913b8c916dd0c4cc77ae61" title="On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 0...">run_value_slot_write_vs_prefix_split()</a> with T1 upserting 05 02 07.  <br /></td></tr>
+<tr class="memitem:a42a7652a6aec1c171c83bc84405c3060" id="r_a42a7652a6aec1c171c83bc84405c3060"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42a7652a6aec1c171c83bc84405c3060">UNODB_TEST</a> (OLCPrefixSplitVsUpsert, RestartsBeforeAssertOnLongerKey)</td></tr>
+<tr class="memdesc:a42a7652a6aec1c171c83bc84405c3060"><td class="mdescLeft">&#160;</td><td class="mdescRight">US2: as US1, but T1 upserts 05 02 07 01, which reaches 05 01 02 07's slot with a byte left over.  <br /></td></tr>
+<tr class="memitem:a8f5438ac6e7602a5837d625dccc23234" id="r_a8f5438ac6e7602a5837d625dccc23234"><td class="memTemplParams" colspan="2">template&lt;class Interleaved&gt; </td></tr>
+<tr class="memitem:a8f5438ac6e7602a5837d625dccc23234 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a8f5438ac6e7602a5837d625dccc23234">assert_insert_restarts_before_assert</a> (<a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;db, <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> new_key, unsigned expected_hits, const Interleaved &amp;interleaved)</td></tr>
+<tr class="memdesc:a8f5438ac6e7602a5837d625dccc23234"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#adcd1e1b3ac8dc2c223025e4b4aca5e82" title="Run write, which writes new_key to db with the value it is passed and returns whether it inserted,...">assert_value_slot_write_restarts()</a> with an insert, at try_insert's sync points, of a key that reaches the other key's value slot with a byte left over: the insert restarts there instead of failing the prefix-free key assert.  <br /></td></tr>
+<tr class="memitem:ad8b48b60ab5a815454fe721bad02297a" id="r_ad8b48b60ab5a815454fe721bad02297a"><td class="memItemLeft" align="right" valign="top"><a id="ad8b48b60ab5a815454fe721bad02297a" name="ad8b48b60ab5a815454fe721bad02297a"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCI4CollapseVsInsert, RestartsBeforeAssertOnLongerKey)</td></tr>
+<tr class="memdesc:ad8b48b60ab5a815454fe721bad02297a"><td class="mdescLeft">&#160;</td><td class="mdescRight">IC1: as UC2, but T1 inserts 05 05 07 01. <br /></td></tr>
+<tr class="memitem:a55f27f77a7f8fac74f49ab76928992a6" id="r_a55f27f77a7f8fac74f49ab76928992a6"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a55f27f77a7f8fac74f49ab76928992a6">UNODB_TEST</a> (OLCPrefixSplitVsInsert, RestartsBeforeAssertOnLongerKey)</td></tr>
+<tr class="memdesc:a55f27f77a7f8fac74f49ab76928992a6"><td class="mdescLeft">&#160;</td><td class="mdescRight">IS1: as US2, but T1 inserts 05 02 07 01.  <br /></td></tr>
 <tr class="memitem:a995292cd6eb6b53dac18cbed7406d4dc" id="r_a995292cd6eb6b53dac18cbed7406d4dc"><td class="memTemplParams" colspan="2">template&lt;unsigned ReleaseHit, class Parked, class Interleaved&gt; </td></tr>
 <tr class="memitem:a995292cd6eb6b53dac18cbed7406d4dc template"><td class="memItemLeft" align="right" valign="top">std::pair&lt; unsigned, unsigned &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a995292cd6eb6b53dac18cbed7406d4dc">run_parked_until_released</a> (<a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;park_point, <a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;release_point, const Parked &amp;parked, const Interleaved &amp;interleaved)</td></tr>
 <tr class="memdesc:a995292cd6eb6b53dac18cbed7406d4dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Run <em class="arg">parked</em> parked at the first hit of <em class="arg">park_point</em> while <em class="arg">interleaved</em> runs.  <br /></td></tr>
@@ -402,13 +455,16 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>deep_chain_stress</b>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyEndsInPrefix, RemoveMisses)</td></tr>
 <tr class="memdesc:a4c764f9e33f3801b1bd7472feb73024f"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aa878c2caa6bd6be5f4076ce7b3da5b12" title="Check that misses(db, key) holds for keys that end inside or exactly at the end of insert_short_key_p...">assert_strict_prefix_keys_miss()</a> with remove(). <br /></td></tr>
 <tr class="memitem:ae68bc7624de4ec2738c6ff2256e7dc6f" id="r_ae68bc7624de4ec2738c6ff2256e7dc6f"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae68bc7624de4ec2738c6ff2256e7dc6f">assert_remove_restarts_on_node_write</a> (<a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> key)</td></tr>
-<tr class="memdesc:ae68bc7624de4ec2738c6ff2256e7dc6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">In <a class="el" href="#af2a51e90f80a19f8511aafd74fcaf9ba" title="Insert short_key_a and short_key_b with vals[0] and vals[1]: one I4 with prefix 07 00 over them.">insert_short_key_pair()</a>'s tree, run remove(<em class="arg">key</em>) parked at its first sync_before_prefix_load hit, at the I4, while T2 inserts 07 00 09.  <br /></td></tr>
+<tr class="memdesc:ae68bc7624de4ec2738c6ff2256e7dc6f"><td class="mdescLeft">&#160;</td><td class="mdescRight">In <a class="el" href="#af2a51e90f80a19f8511aafd74fcaf9ba" title="Insert short_key_a and short_key_b with vals[0] and vals[1]: one I4 with prefix 07 00 over them.">insert_short_key_pair()</a>'s tree, run remove(<em class="arg">key</em>) parked at its first sync_before_prefix_load hit, at the I4, while T2 inserts short_key_c.  <br /></td></tr>
 <tr class="memitem:a0486dd4b1839eb676089ea08a113f638" id="r_a0486dd4b1839eb676089ea08a113f638"><td class="memItemLeft" align="right" valign="top"><a id="a0486dd4b1839eb676089ea08a113f638" name="a0486dd4b1839eb676089ea08a113f638"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyEndsInPrefix, RemoveRestartsOnNodeWrite)</td></tr>
 <tr class="memdesc:a0486dd4b1839eb676089ea08a113f638"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#ae68bc7624de4ec2738c6ff2256e7dc6f" title="In insert_short_key_pair()&#39;s tree, run remove(key) parked at its first sync_before_prefix_load hit,...">assert_remove_restarts_on_node_write()</a> with a key that ends inside the I4's prefix. <br /></td></tr>
 <tr class="memitem:a212dc9dafb6558c879ede82d9c499b17" id="r_a212dc9dafb6558c879ede82d9c499b17"><td class="memItemLeft" align="right" valign="top"><a id="a212dc9dafb6558c879ede82d9c499b17" name="a212dc9dafb6558c879ede82d9c499b17"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCPrefixMismatch, RemoveRestartsOnNodeWrite)</td></tr>
 <tr class="memdesc:a212dc9dafb6558c879ede82d9c499b17"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#ae68bc7624de4ec2738c6ff2256e7dc6f" title="In insert_short_key_pair()&#39;s tree, run remove(key) parked at its first sync_before_prefix_load hit,...">assert_remove_restarts_on_node_write()</a> with a key that mismatches the I4's prefix: 07 01 07. <br /></td></tr>
+<tr class="memitem:aeb9315938e73bcaec47fb28b0e992b8e" id="r_aeb9315938e73bcaec47fb28b0e992b8e"><td class="memItemLeft" align="right" valign="top"><a id="aeb9315938e73bcaec47fb28b0e992b8e" name="aeb9315938e73bcaec47fb28b0e992b8e"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html">OLCKeyExtendsStoredKey</a>, RemoveRestartsOnNodeWrite)</td></tr>
+<tr class="memdesc:aeb9315938e73bcaec47fb28b0e992b8e"><td class="mdescLeft">&#160;</td><td class="mdescRight">As <a class="el" href="#ae68bc7624de4ec2738c6ff2256e7dc6f" title="In insert_short_key_pair()&#39;s tree, run remove(key) parked at its first sync_before_prefix_load hit,...">assert_remove_restarts_on_node_write()</a>, but remove 07 00 07 01, which extends short_key_a, parked before the remove reads short_key_a's keyless leaf or value bit, so that the reject exit's unlock of the I4 restarts it. <br /></td></tr>
 <tr class="memitem:af52351c8c6cb4088aa4ef28829ae9e44" id="r_af52351c8c6cb4088aa4ef28829ae9e44"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#af52351c8c6cb4088aa4ef28829ae9e44">UNODB_TEST</a> (OLCKeyEndsInPrefix, ScanFromZeroPaddedKey)</td></tr>
 <tr class="memdesc:af52351c8c6cb4088aa4ef28829ae9e44"><td class="mdescLeft">&#160;</td><td class="mdescRight">scan_from() a key that ends inside an I4's prefix, where the prefix byte past the key is zero, or exactly at the prefix's end.  <br /></td></tr>
 <tr class="memitem:a98d6faeec9a58ea86d0fdc1cd8ffb5d3" id="r_a98d6faeec9a58ea86d0fdc1cd8ffb5d3"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a98d6faeec9a58ea86d0fdc1cd8ffb5d3">UNODB_TEST</a> (OLCKeyEndsInPrefix, ScanFromKeyEndingBeforePrefixByte)</td></tr>
@@ -425,15 +481,22 @@ void&#160;</td><td class="memItemRight" valign="bottom"><b>deep_chain_stress</b>
 <tr class="memitem:aa99104667bc8a15b1f47bc5733f212e7" id="r_aa99104667bc8a15b1f47bc5733f212e7"><td class="memItemLeft" align="right" valign="top"><a id="aa99104667bc8a15b1f47bc5733f212e7" name="aa99104667bc8a15b1f47bc5733f212e7"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyEndsInPrefix, StrictPrefixMissesAndScansToSiblingsValueInSlot)</td></tr>
 <tr class="memdesc:aa99104667bc8a15b1f47bc5733f212e7"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#a4d398343953aa0a10c22fd558c15b762" title="get(), remove() and scan_from() of keys of the three shapes above, each below an I4 that has smaller ...">assert_strict_prefix_misses_and_scans_to_siblings()</a> on a value-in-slot Db. <br /></td></tr>
+<tr class="memitem:aa181b8dc71ee678cf2acb08cfe98e9a3" id="r_aa181b8dc71ee678cf2acb08cfe98e9a3"><td class="memTemplParams" colspan="2"><a id="aa181b8dc71ee678cf2acb08cfe98e9a3" name="aa181b8dc71ee678cf2acb08cfe98e9a3"></a>
+template&lt;class Db&gt; </td></tr>
+<tr class="memitem:aa181b8dc71ee678cf2acb08cfe98e9a3 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><b>assert_writes_die</b> (typename Db::value_type val_a, typename Db::value_type val_b, std::initializer_list&lt; <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> &gt; keys, const char *assert_regex)</td></tr>
+<tr class="memdesc:aa181b8dc71ee678cf2acb08cfe98e9a3"><td class="mdescLeft">&#160;</td><td class="mdescRight">In a <em class="arg">Db</em> holding 07 42 07 with <em class="arg">val_a</em> and 07 42 08 with <em class="arg">val_b</em>, insert and upsert each of <em class="arg">keys</em> and expect each write to die on <em class="arg">assert_regex</em>. <br /></td></tr>
 <tr class="memitem:aeaed15b3975f038f95668b921c33c903" id="r_aeaed15b3975f038f95668b921c33c903"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
 <tr class="memitem:aeaed15b3975f038f95668b921c33c903 template"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aeaed15b3975f038f95668b921c33c903">assert_write_of_strict_prefix_key_dies</a> (typename Db::value_type val_a, typename Db::value_type val_b)</td></tr>
-<tr class="memdesc:aeaed15b3975f038f95668b921c33c903"><td class="mdescLeft">&#160;</td><td class="mdescRight">In a <em class="arg">Db</em> holding 07 42 07 with <em class="arg">val_a</em> and 07 42 08 with <em class="arg">val_b</em>, insert and upsert two strict prefixes of both keys and expect each write to fail the prefix-free key assert: 07 42, which ends exactly at the end of their I4's prefix 07 42, and 07, which ends before its non-zero byte 42.  <br /></td></tr>
+<tr class="memdesc:aeaed15b3975f038f95668b921c33c903"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aa181b8dc71ee678cf2acb08cfe98e9a3" title="In a Db holding 07 42 07 with val_a and 07 42 08 with val_b, insert and upsert each of keys and expec...">assert_writes_die()</a> with two strict prefixes of both keys, which fail the prefix-free key assert: 07 42, which ends exactly at the end of their I4's prefix 07 42, and 07, which ends before its non-zero byte 42.  <br /></td></tr>
 <tr class="memitem:a44e1e66502300f490faa535161bfab26" id="r_a44e1e66502300f490faa535161bfab26"><td class="memItemLeft" align="right" valign="top"><a id="a44e1e66502300f490faa535161bfab26" name="a44e1e66502300f490faa535161bfab26"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyEndsInPrefixDeathTest, WriteOfStrictPrefixKeyDies)</td></tr>
-<tr class="memdesc:a44e1e66502300f490faa535161bfab26"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aeaed15b3975f038f95668b921c33c903" title="In a Db holding 07 42 07 with val_a and 07 42 08 with val_b, insert and upsert two strict prefixes of...">assert_write_of_strict_prefix_key_dies()</a> on a keyless-leaf Db. <br /></td></tr>
+<tr class="memdesc:a44e1e66502300f490faa535161bfab26"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aeaed15b3975f038f95668b921c33c903" title="assert_writes_die() with two strict prefixes of both keys, which fail the prefix-free key assert: 07 ...">assert_write_of_strict_prefix_key_dies()</a> on a keyless-leaf Db. <br /></td></tr>
 <tr class="memitem:a7bfc3579b425239d7ee26305175bb805" id="r_a7bfc3579b425239d7ee26305175bb805"><td class="memItemLeft" align="right" valign="top"><a id="a7bfc3579b425239d7ee26305175bb805" name="a7bfc3579b425239d7ee26305175bb805"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyEndsInPrefixDeathTest, WriteOfStrictPrefixKeyDiesValueInSlot)</td></tr>
-<tr class="memdesc:a7bfc3579b425239d7ee26305175bb805"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aeaed15b3975f038f95668b921c33c903" title="In a Db holding 07 42 07 with val_a and 07 42 08 with val_b, insert and upsert two strict prefixes of...">assert_write_of_strict_prefix_key_dies()</a> on a value-in-slot Db. <br /></td></tr>
+<tr class="memdesc:a7bfc3579b425239d7ee26305175bb805"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aeaed15b3975f038f95668b921c33c903" title="assert_writes_die() with two strict prefixes of both keys, which fail the prefix-free key assert: 07 ...">assert_write_of_strict_prefix_key_dies()</a> on a value-in-slot Db. <br /></td></tr>
+<tr class="memitem:ae3dbb18b9efd3756112fc3fbf7d4eed3" id="r_ae3dbb18b9efd3756112fc3fbf7d4eed3"><td class="memItemLeft" align="right" valign="top"><a id="ae3dbb18b9efd3756112fc3fbf7d4eed3" name="ae3dbb18b9efd3756112fc3fbf7d4eed3"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCKeyExtendsStoredKeyDeathTest, WriteDiesValueInSlot)</td></tr>
+<tr class="memdesc:ae3dbb18b9efd3756112fc3fbf7d4eed3"><td class="mdescLeft">&#160;</td><td class="mdescRight"><a class="el" href="#aa181b8dc71ee678cf2acb08cfe98e9a3" title="In a Db holding 07 42 07 with val_a and 07 42 08 with val_b, insert and upsert each of keys and expec...">assert_writes_die()</a> on a value-in-slot Db with 07 42 07 01, which extends the stored 07 42 07, so that each write fails the prefix-free key assert at the stored key's value in the slot. <br /></td></tr>
 <tr class="memitem:a6c8c1ecda88ecc813258daa3ada4d53f" id="r_a6c8c1ecda88ecc813258daa3ada4d53f"><td class="memItemLeft" align="right" valign="top"><a id="a6c8c1ecda88ecc813258daa3ada4d53f" name="a6c8c1ecda88ecc813258daa3ada4d53f"></a>
 &#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TEST</b> (OLCRemoveChooseSubtree, ConcurrentInsertIntoSameInode)</td></tr>
 <tr class="memitem:ad824d4143399ada2760ea1b48924e65c" id="r_ad824d4143399ada2760ea1b48924e65c"><td class="memItemLeft" align="right" valign="top"><a id="ad824d4143399ada2760ea1b48924e65c" name="ad824d4143399ada2760ea1b48924e65c"></a>
@@ -523,11 +586,20 @@ constexpr std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>bel
 <tr class="memitem:ab9dd9ec9c25122d8d1f3b39b89a62b19" id="r_ab9dd9ec9c25122d8d1f3b39b89a62b19"><td class="memItemLeft" align="right" valign="top"><a id="ab9dd9ec9c25122d8d1f3b39b89a62b19" name="ab9dd9ec9c25122d8d1f3b39b89a62b19"></a>
 constexpr std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>key_a_last_byte</b> = 0x01</td></tr>
 <tr class="memdesc:ab9dd9ec9c25122d8d1f3b39b89a62b19"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last byte of key_a, and of the sibling that a walk short of key_a's depth reaches instead. <br /></td></tr>
+<tr class="memitem:a0c0f42735b87fad98ef21e2f41bfddd9" id="r_a0c0f42735b87fad98ef21e2f41bfddd9"><td class="memItemLeft" align="right" valign="top"><a id="a0c0f42735b87fad98ef21e2f41bfddd9" name="a0c0f42735b87fad98ef21e2f41bfddd9"></a>
+constexpr std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>short_sib_last_byte</b> = 0x05</td></tr>
+<tr class="memdesc:a0c0f42735b87fad98ef21e2f41bfddd9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Last byte of a <a class="el" href="#aa0253f9f729854eb57a3c43e492cf8e0" title="The five-byte key below_inode_tag, chain_key_filler_byte × 3, last.">short_inode_key()</a> sibling of key_a in the short-I4 split tests. <br /></td></tr>
+<tr class="memitem:a65839a2230e8aa4a26b584f05f385f4e" id="r_a65839a2230e8aa4a26b584f05f385f4e"><td class="memItemLeft" align="right" valign="top"><a id="a65839a2230e8aa4a26b584f05f385f4e" name="a65839a2230e8aa4a26b584f05f385f4e"></a>
+constexpr std::uint8_t&#160;</td><td class="memItemRight" valign="bottom"><b>short_inode_t2_split_byte</b> = 0x99</td></tr>
+<tr class="memdesc:a65839a2230e8aa4a26b584f05f385f4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Byte at which T2's key leaves S's prefix in the short-I4 split tests. <br /></td></tr>
 <tr class="memitem:abcc6b64a4a0b0767019caf8c9ac1f23d" id="r_abcc6b64a4a0b0767019caf8c9ac1f23d"><td class="memItemLeft" align="right" valign="top">constexpr auto&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abcc6b64a4a0b0767019caf8c9ac1f23d">chain_key_filler_second_byte_changed</a></td></tr>
 <tr class="memdesc:abcc6b64a4a0b0767019caf8c9ac1f23d"><td class="mdescLeft">&#160;</td><td class="mdescRight">chain_key_filler with its second byte changed, for keys that must diverge from chain_key_filler at the second byte of the corresponding key word.  <br /></td></tr>
 <tr class="memitem:ac82085cab76ba17af61e64602d4ae0a1" id="r_ac82085cab76ba17af61e64602d4ae0a1"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
 <tr class="memitem:ac82085cab76ba17af61e64602d4ae0a1 template"><td class="memItemLeft" align="right" valign="top">constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ac82085cab76ba17af61e64602d4ae0a1">has_leaf_nodes_v</a></td></tr>
 <tr class="memdesc:ac82085cab76ba17af61e64602d4ae0a1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether a <em class="arg">Db</em> of <a class="el" href="#a38f88d3b0eea5425eeec11eab237aa47" title="The OLC key_view databases without a heap, which assert_remove_keeps_other_keys() and assert_step_res...">OLCKeyViewTypes</a> keeps values in leaf nodes rather than packing them into inode slots.  <br /></td></tr>
+<tr class="memitem:a93364f8c7a1f7e34231668101bdfe4dc" id="r_a93364f8c7a1f7e34231668101bdfe4dc"><td class="memTemplParams" colspan="2">template&lt;class Db&gt; </td></tr>
+<tr class="memitem:a93364f8c7a1f7e34231668101bdfe4dc template"><td class="memItemLeft" align="right" valign="top">constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a93364f8c7a1f7e34231668101bdfe4dc">keyless_leaf_read_hits_v</a> = <a class="el" href="#ac82085cab76ba17af61e64602d4ae0a1">has_leaf_nodes_v</a>&lt;Db&gt; ? 1U : 0U</td></tr>
+<tr class="memdesc:a93364f8c7a1f7e34231668101bdfe4dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Hits of sync_before_remove_child_read that remove_or_choose_subtree's read of one keyless leaf adds in a <em class="arg">Db</em> of <a class="el" href="#a38f88d3b0eea5425eeec11eab237aa47" title="The OLC key_view databases without a heap, which assert_remove_keeps_other_keys() and assert_step_res...">OLCKeyViewTypes</a>: none where values are packed into inode slots.  <br /></td></tr>
 <tr class="memitem:a09e6bca6ecfc5d50d229d6baf7767c45" id="r_a09e6bca6ecfc5d50d229d6baf7767c45"><td class="memItemLeft" align="right" valign="top">constexpr std::array&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a09e6bca6ecfc5d50d229d6baf7767c45">step_key_s_bytes</a></td></tr>
 <tr class="memdesc:a09e6bca6ecfc5d50d229d6baf7767c45"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bytes of the step keys, 01 20 CC 01 05, 01 20 CC 01 06 and 01 20 CC 01 07: an I4 holds them at 01 below the I4 with prefix CC that Root-I4 holds at 20.  <br /></td></tr>
 <tr class="memitem:a7f2e87cc974f5998b0e187279d7516d3" id="r_a7f2e87cc974f5998b0e187279d7516d3"><td class="memItemLeft" align="right" valign="top">constexpr std::array&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a7f2e87cc974f5998b0e187279d7516d3">step_key_t_bytes</a></td></tr>
@@ -552,6 +624,11 @@ constexpr std::size_t&#160;</td><td class="memItemRight" valign="bottom"><b>padd
 <tr class="memdesc:a8a4ad0f2d4d98c64a558820f93e4a64b"><td class="mdescLeft">&#160;</td><td class="mdescRight">The sync point hits of a padded step test's scan: the I4 with prefix CC and the step keys' I4, both again after the re-seek, and, for each of the two step keys left and the last key, the chain of 37 I4s that its last 295 or 296 bytes take at key_prefix_capacity + 1 = 8 bytes per I4.  <br /></td></tr>
 <tr class="memitem:ae1046f1b267b54d1e723a18937c15002" id="r_ae1046f1b267b54d1e723a18937c15002"><td class="memItemLeft" align="right" valign="top">constexpr std::array&lt; std::uint64_t, 3 &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#ae1046f1b267b54d1e723a18937c15002">u64_step_keys</a></td></tr>
 <tr class="memdesc:ae1046f1b267b54d1e723a18937c15002"><td class="mdescLeft">&#160;</td><td class="mdescRight">The u64 step keys, 0x200105, 0x200106 and 0x200107: an I4 holds them at 01 below the I4 that Root-I4, whose prefix is five zero bytes, holds at 20.  <br /></td></tr>
+<tr class="memitem:a9e0bad32f45aaaaa1b366c81d6cbe290" id="r_a9e0bad32f45aaaaa1b366c81d6cbe290"><td class="memItemLeft" align="right" valign="top">constexpr std::array&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a9e0bad32f45aaaaa1b366c81d6cbe290">short_key_c_bytes</a></td></tr>
+<tr class="memdesc:a9e0bad32f45aaaaa1b366c81d6cbe290"><td class="mdescLeft">&#160;</td><td class="mdescRight">The bytes of short_key_c: 07 00 09.  <br /></td></tr>
+<tr class="memitem:ade11c4f44f6ed1b0a1053a2c57383d77" id="r_ade11c4f44f6ed1b0a1053a2c57383d77"><td class="memItemLeft" align="right" valign="top"><a id="ade11c4f44f6ed1b0a1053a2c57383d77" name="ade11c4f44f6ed1b0a1053a2c57383d77"></a>
+constexpr <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a>&#160;</td><td class="memItemRight" valign="bottom"><b>short_key_c</b> {<a class="el" href="#a9e0bad32f45aaaaa1b366c81d6cbe290">short_key_c_bytes</a>}</td></tr>
+<tr class="memdesc:ade11c4f44f6ed1b0a1053a2c57383d77"><td class="mdescLeft">&#160;</td><td class="mdescRight">A key that T2 inserts into the I4 of <a class="el" href="#af2a51e90f80a19f8511aafd74fcaf9ba" title="Insert short_key_a and short_key_b with vals[0] and vals[1]: one I4 with prefix 07 00 over them.">insert_short_key_pair()</a>'s tree. <br /></td></tr>
 <tr class="memitem:a807e85d4d44d3bc1b4c7c826aaa6b1d1" id="r_a807e85d4d44d3bc1b4c7c826aaa6b1d1"><td class="memItemLeft" align="right" valign="top">constexpr unsigned&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a807e85d4d44d3bc1b4c7c826aaa6b1d1">torn_read_park_hit</a> = 51</td></tr>
 <tr class="memdesc:a807e85d4d44d3bc1b4c7c826aaa6b1d1"><td class="mdescLeft">&#160;</td><td class="mdescRight">Which scan iteration parks the reader.  <br /></td></tr>
 <tr class="memitem:a8b592a95943f43b666c314ecc1864b73" id="r_a8b592a95943f43b666c314ecc1864b73"><td class="memItemLeft" align="right" valign="top"><a id="a8b592a95943f43b666c314ecc1864b73" name="a8b592a95943f43b666c314ecc1864b73"></a>
@@ -619,7 +696,7 @@ constexpr std::array&lt; <a class="el" href="namespaceunodb.html#afdf6adb9d48f5d
 <b>Initial value:</b><div class="fragment"><div class="line"> ::testing::Types&lt;unodb::test::key_view_olc_db,</div>
 <div class="line">                                         unodb::test::key_view_u64val_olc_db&gt;</div>
 </div><!-- fragment -->
-<p>The OLC key_view databases without a heap, which <a class="el" href="#ab319223ea2c944cde10d512702d7206e" title="Insert key_a, then t2_key if action is t2_action::remove, then sibs into a Db, each with its own valu...">assert_remove_keeps_other_keys()</a> and <a class="el" href="#a9a14efd9832a59519a75eb7c26620557" title="Insert from_key, the three step keys and u_key, each padded to key_size bytes, into a Db.">assert_step_reseeks_to_current_key()</a> default-construct. </p>
+<p>The OLC key_view databases without a heap, which <a class="el" href="#a537e68bc4a870ca31398ffd3cc0e19dc" title="Insert key_a unless key_a_is is t1_key_kind::absent, then t2_key if action is t2_action::remove,...">assert_remove_keeps_other_keys()</a> and <a class="el" href="#a9a14efd9832a59519a75eb7c26620557" title="Insert from_key, the three step keys and u_key, each padded to key_size bytes, into a Db.">assert_step_reseeks_to_current_key()</a> default-construct. </p>
 <p>The stale walk of each KeepsSibling test ends at the sibling's keyless leaf in the first and at its packed value in the second, which reach the chain cut through different arms, and an iterator step re-seeks to a keyless leaf in the first and to a packed value in the second. </p>
 
 </div>
@@ -641,8 +718,8 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 <div class="line">    ExpectedType == <a class="code hl_enumvalue" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a64b8e3a62e917add11d7e69f1356f76800cd084">unodb::node_type::I48</a>,</div>
 <div class="line">    <a class="code hl_class" href="classunodb_1_1detail_1_1olc__inode__48.html">unodb::detail::olc_inode_48&lt;unodb::key_view, std::uint64_t&gt;</a>,</div>
 <div class="line">    <a class="code hl_class" href="classunodb_1_1detail_1_1olc__inode__256.html">unodb::detail::olc_inode_256&lt;unodb::key_view, std::uint64_t&gt;</a>&gt;</div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__256.html">unodb::detail::olc_inode_256</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:2015</div></div>
-<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__48.html">unodb::detail::olc_inode_48</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1893</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__256_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__256.html">unodb::detail::olc_inode_256</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:2049</div></div>
+<div class="ttc" id="aclassunodb_1_1detail_1_1olc__inode__48_html"><div class="ttname"><a href="classunodb_1_1detail_1_1olc__inode__48.html">unodb::detail::olc_inode_48</a></div><div class="ttdef"><b>Definition</b> olc_art.hpp:1927</div></div>
 <div class="ttc" id="anamespaceunodb_html_a074fabb6a852ee032fb9b7f35a64b8e3a62e917add11d7e69f1356f76800cd084"><div class="ttname"><a href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a64b8e3a62e917add11d7e69f1356f76800cd084">unodb::node_type::I48</a></div><div class="ttdeci">@ I48</div><div class="ttdoc">Internal node for 17-48 children.</div><div class="ttdef"><b>Definition</b> node_type.hpp:32</div></div>
 </div><!-- fragment -->
 <p>The inode type a scenario exercises, selected by node type rather than by a bare child count at the call site. </p>
@@ -679,8 +756,44 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
-<a id="ab319223ea2c944cde10d512702d7206e" name="ab319223ea2c944cde10d512702d7206e"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab319223ea2c944cde10d512702d7206e">&#9670;&#160;</a></span>assert_remove_keeps_other_keys()</h2>
+<a id="a8f5438ac6e7602a5837d625dccc23234" name="a8f5438ac6e7602a5837d625dccc23234"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8f5438ac6e7602a5837d625dccc23234">&#9670;&#160;</a></span>assert_insert_restarts_before_assert()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Interleaved&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::assert_insert_restarts_before_assert </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a></td>          <td class="paramname"><span class="paramname"><em>new_key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>expected_hits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Interleaved &amp;</td>          <td class="paramname"><span class="paramname"><em>interleaved</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#adcd1e1b3ac8dc2c223025e4b4aca5e82" title="Run write, which writes new_key to db with the value it is passed and returns whether it inserted,...">assert_value_slot_write_restarts()</a> with an insert, at try_insert's sync points, of a key that reaches the other key's value slot with a byte left over: the insert restarts there instead of failing the prefix-free key assert. </p>
+<p>Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
+
+</div>
+</div>
+<a id="a537e68bc4a870ca31398ffd3cc0e19dc" name="a537e68bc4a870ca31398ffd3cc0e19dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a537e68bc4a870ca31398ffd3cc0e19dc">&#9670;&#160;</a></span>assert_remove_keeps_other_keys()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -720,13 +833,54 @@ template&lt;class Db&gt; </div>
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">void(*</td>          <td class="paramname"><span class="paramname"><em>post_check&#160;</em></span>)(const Db &amp;)<span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>&#160;)</td>
+          <td class="paramtype">void(*</td>          <td class="paramname"><span class="paramname"><em>post_check&#160;</em></span>)(const Db &amp;)<span class="paramdefsep"> = </span><span class="paramdefval">nullptr</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ace9bb92f1782f53a56c51c9b5388b318">t1_key_kind</a></td>          <td class="paramname"><span class="paramname"><em>key_a_is</em></span><span class="paramdefsep"> = </span><span class="paramdefval">t1_key_kind::stored</span>&#160;)</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p>Insert <em class="arg">key_a</em>, then <em class="arg">t2_key</em> if <em class="arg">action</em> is t2_action::remove, then <em class="arg">sibs</em> into a <em class="arg">Db</em>, each with its own value. </p>
-<p>Remove <em class="arg">key_a</em> with T1 parked at the first hit of <em class="arg">point</em> while T2 inserts or removes <em class="arg">t2_key</em> as <em class="arg">action</em> says. Check that <em class="arg">point</em> was hit <em class="arg">expected_hits</em> times, that every sibling keeps its value, that <em class="arg">t2_key</em> has its value after an insert and is gone after a remove, and that <em class="arg">key_a</em> is gone, then run <em class="arg">post_check</em> on the tree if given. </p>
+<p>Insert <em class="arg">key_a</em> unless <em class="arg">key_a_is</em> is t1_key_kind::absent, then <em class="arg">t2_key</em> if <em class="arg">action</em> is t2_action::remove, then <em class="arg">sibs</em> into a <em class="arg">Db</em>, each with its own value. </p>
+<p>Remove <em class="arg">key_a</em> with T1 parked at the first hit of <em class="arg">point</em> while T2 inserts or removes <em class="arg">t2_key</em> as <em class="arg">action</em> says. Check that <em class="arg">point</em> was hit <em class="arg">expected_hits</em> times, that T1 removed <em class="arg">key_a</em> exactly if it was stored, that every sibling keeps its value, that <em class="arg">t2_key</em> has its value after an insert and is gone after a remove, and that <em class="arg">key_a</em> is gone, then run <em class="arg">post_check</em> on the tree if given. </p>
+
+</div>
+</div>
+<a id="a918eac1e2d9b03c9c90b67b79e07e5ba" name="a918eac1e2d9b03c9c90b67b79e07e5ba"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a918eac1e2d9b03c9c90b67b79e07e5ba">&#9670;&#160;</a></span>assert_remove_restarts_after_short_inode_split()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Db&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::assert_remove_restarts_after_short_inode_split </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>key_a_last</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>expected_hits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::span&lt; const <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> &gt;</td>          <td class="paramname"><span class="paramname"><em>sibs</em></span><span class="paramdefsep"> = </span><span class="paramdefval">{}</span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="#ace9bb92f1782f53a56c51c9b5388b318">t1_key_kind</a></td>          <td class="paramname"><span class="paramname"><em>key_a_is</em></span><span class="paramdefsep"> = </span><span class="paramdefval">t1_key_kind::stored</span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(<em class="arg">key_a_last</em>) and <em class="arg">sibs</em>. </p>
+<p>T1 removes key_a, parked after its last check of R and before it reads S, while T2 inserts below_inode_tag, chain_key_filler_byte, short_inode_t2_split_byte, 0x00, which splits S's prefix after its first byte and leaves S, not obsoleted, two key bytes deeper: below a new I4 that holds that byte and dispatches on the next. T1's walk at S's old depth then matches S's new prefix against key_a's bytes, and only its check of R, which T2 wrote, restarts it. key_a is short_inode_key(<em class="arg">key_a_last</em>), or, if <em class="arg">key_a_is</em> is t1_key_kind::absent, the absent key below_inode_tag, chain_key_filler_byte, <em class="arg">key_a_last</em>, whose walk at S's old depth reaches short_inode_key(<em class="arg">key_a_last</em>)'s value with no key bytes left. Check <em class="arg">expected_hits</em> and the outcome with <a class="el" href="#a537e68bc4a870ca31398ffd3cc0e19dc" title="Insert key_a unless key_a_is is t1_key_kind::absent, then t2_key if action is t2_action::remove,...">assert_remove_keeps_other_keys()</a>. </p>
 
 </div>
 </div>
@@ -745,7 +899,7 @@ template&lt;class Db&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>In <a class="el" href="#af2a51e90f80a19f8511aafd74fcaf9ba" title="Insert short_key_a and short_key_b with vals[0] and vals[1]: one I4 with prefix 07 00 over them.">insert_short_key_pair()</a>'s tree, run remove(<em class="arg">key</em>) parked at its first sync_before_prefix_load hit, at the I4, while T2 inserts 07 00 09. </p>
+<p>In <a class="el" href="#af2a51e90f80a19f8511aafd74fcaf9ba" title="Insert short_key_a and short_key_b with vals[0] and vals[1]: one I4 with prefix 07 00 over them.">insert_short_key_pair()</a>'s tree, run remove(<em class="arg">key</em>) parked at its first sync_before_prefix_load hit, at the I4, while T2 inserts short_key_c. </p>
 <p>T2 write-locks the I4 but only read-locks the root pointer, so the remove's unlock of the root pointer succeeds and that of the I4 fails. Check that the remove misses after one restart, that T2 inserted, and that every key keeps its own value. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
 
 </div>
@@ -889,8 +1043,8 @@ template&lt;class Db&gt; </div>
 
 </div>
 </div>
-<a id="ad74f24bfd660a4cfe011a2b011a25bda" name="ad74f24bfd660a4cfe011a2b011a25bda"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad74f24bfd660a4cfe011a2b011a25bda">&#9670;&#160;</a></span>assert_upsert_restarts_before_lambda()</h2>
+<a id="a0d6dffbd7374714fb792de32a9e26385" name="a0d6dffbd7374714fb792de32a9e26385"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0d6dffbd7374714fb792de32a9e26385">&#9670;&#160;</a></span>assert_upsert_restarts_before_lambda()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -900,7 +1054,7 @@ template&lt;class Interleaved&gt; </div>
         <tr>
           <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::assert_upsert_restarts_before_lambda </td>
           <td>(</td>
-          <td class="paramtype"><a class="el" href="#a950bb955ba7c20c0f888f0eed2500d50">vis_upsert_db</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+          <td class="paramtype"><a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -920,8 +1074,59 @@ template&lt;class Interleaved&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>Run an upsert of <em class="arg">new_key</em> with value 4 on <em class="arg">db</em>, parked at the top of its descent step at the node below Root-I4, after checking Root-I4, while T2 runs <em class="arg">interleaved</em>, which rewrites that node's prefix so that <em class="arg">new_key</em> now reaches another key's value slot. </p>
-<p>Check that the upsert reached that slot once and restarted there without calling its lambda, that its retry inserted <em class="arg">new_key</em>, and that the sync point was hit <em class="arg">expected_hits</em> times. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
+<p><a class="el" href="#adcd1e1b3ac8dc2c223025e4b4aca5e82" title="Run write, which writes new_key to db with the value it is passed and returns whether it inserted,...">assert_value_slot_write_restarts()</a> with an upsert, at try_upsert's sync points, that also checks that the upsert restarted before it called its lambda. </p>
+<p>Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
+
+</div>
+</div>
+<a id="adcd1e1b3ac8dc2c223025e4b4aca5e82" name="adcd1e1b3ac8dc2c223025e4b4aca5e82"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adcd1e1b3ac8dc2c223025e4b4aca5e82">&#9670;&#160;</a></span>assert_value_slot_write_restarts()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Write, class Interleaved&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::assert_value_slot_write_restarts </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="#a28beb6e2db9443f8b57a824e5dab5531">vis_write_db</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>db</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a></td>          <td class="paramname"><span class="paramname"><em>new_key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">unsigned</td>          <td class="paramname"><span class="paramname"><em>expected_hits</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>before_node_lock</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunodb_1_1detail_1_1sync__point.html">unodb::detail::sync_point</a> &amp;</td>          <td class="paramname"><span class="paramname"><em>dup_found</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Write &amp;</td>          <td class="paramname"><span class="paramname"><em>write</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const Interleaved &amp;</td>          <td class="paramname"><span class="paramname"><em>interleaved</em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Run <em class="arg">write</em>, which writes <em class="arg">new_key</em> to <em class="arg">db</em> with the value it is passed and returns whether it inserted, parked at its second <em class="arg">before_node_lock</em> hit, at the top of its descent step at the node below Root-I4 after checking Root-I4, while T2 runs <em class="arg">interleaved</em>, which rewrites that node's prefix so that <em class="arg">new_key</em> now reaches another key's value slot. </p>
+<p>Check that <em class="arg">before_node_lock</em> was hit <em class="arg">expected_hits</em> times, that the write reached that slot once, counted at <em class="arg">dup_found</em>, and restarted there, and that its retry inserted <em class="arg">new_key</em>. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
 
 </div>
 </div>
@@ -946,7 +1151,7 @@ template&lt;class Db&gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p>In a <em class="arg">Db</em> holding 07 42 07 with <em class="arg">val_a</em> and 07 42 08 with <em class="arg">val_b</em>, insert and upsert two strict prefixes of both keys and expect each write to fail the prefix-free key assert: 07 42, which ends exactly at the end of their I4's prefix 07 42, and 07, which ends before its non-zero byte 42. </p>
+<p><a class="el" href="#aa181b8dc71ee678cf2acb08cfe98e9a3" title="In a Db holding 07 42 07 with val_a and 07 42 08 with val_b, insert and upsert each of keys and expec...">assert_writes_die()</a> with two strict prefixes of both keys, which fail the prefix-free key assert: 07 42, which ends exactly at the end of their I4's prefix 07 42, and 07, which ends before its non-zero byte 42. </p>
 <p>The byte past each key in its buffer, 09 or 43, is not the tree's, so a write that did not assert would store the key under it. </p>
 
 </div>
@@ -1793,8 +1998,80 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
+<a id="a4efd42fbf093c62911ec68194af4bc42" name="a4efd42fbf093c62911ec68194af4bc42"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4efd42fbf093c62911ec68194af4bc42">&#9670;&#160;</a></span>run_value_slot_write_vs_i4_collapse()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class RunT1&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::run_value_slot_write_vs_i4_collapse </td>
+          <td>(</td>
+          <td class="paramtype">const RunT1 &amp;</td>          <td class="paramname"><span class="paramname"><em>run_t1</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty prefix and the values of 05 07 and 05 08 in its slots, and at 10 a 26-byte key's chain. </p>
+<p>Call <em class="arg">run_t1</em> with the tree and T2, which removes the 26-byte key: its chain cut collapses Root-I4 into that I4, whose prefix becomes 05, so a T1 descent parked there with a remaining key that starts 05 07 reaches 05 07's slot. Then check that T2 removed the 26-byte key and kept the other two. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
+
+</div>
+</div>
+<a id="a3c3702fa6d913b8c916dd0c4cc77ae61" name="a3c3702fa6d913b8c916dd0c4cc77ae61"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a3c3702fa6d913b8c916dd0c4cc77ae61">&#9670;&#160;</a></span>run_value_slot_write_vs_prefix_split()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class RunT1&gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">void anonymous_namespace{test_art_concurrency.cpp}::run_value_slot_write_vs_prefix_split </td>
+          <td>(</td>
+          <td class="paramtype">const RunT1 &amp;</td>          <td class="paramname"><span class="paramname"><em>run_t1</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and 05 01 02 08 in its slots, and at 10 a 26-byte key's chain. </p>
+<p>Call <em class="arg">run_t1</em> with the tree and T2, which inserts 05 03 07: that splits the I4's prefix at its first byte, so a new I4 at 05 holds it at 01 and its prefix becomes 02, and a T1 descent parked there with a remaining key that starts 02 07 reaches 05 01 02 07's slot. Then check that T2 inserted 05 03 07 and kept the other keys. Call it through UNODB_ASSERT_NO_FATAL_FAILURE. </p>
+
+</div>
+</div>
+<a id="aa0253f9f729854eb57a3c43e492cf8e0" name="aa0253f9f729854eb57a3c43e492cf8e0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa0253f9f729854eb57a3c43e492cf8e0">&#9670;&#160;</a></span>short_inode_key()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array&lt; std::byte, 5 &gt; anonymous_namespace{test_art_concurrency.cpp}::short_inode_key </td>
+          <td>(</td>
+          <td class="paramtype">std::uint8_t</td>          <td class="paramname"><span class="paramname"><em>last</em></span></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The five-byte key below_inode_tag, chain_key_filler_byte × 3, <em class="arg">last</em>. </p>
+<p>Below a root that dispatches on the tag, keys of this shape share an I4 whose prefix is chain_key_filler_byte × 3 and which dispatches on <em class="arg">last</em>. </p>
+
+</div>
+</div>
 <a id="aaaa40a2a8639a2686959bb5e795c0545" name="aaaa40a2a8639a2686959bb5e795c0545"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aaaa40a2a8639a2686959bb5e795c0545">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[1/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aaaa40a2a8639a2686959bb5e795c0545">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[1/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1818,7 +2095,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="abe3864e8768b22f228b52679f8adad26" name="abe3864e8768b22f228b52679f8adad26"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe3864e8768b22f228b52679f8adad26">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[2/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe3864e8768b22f228b52679f8adad26">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[2/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1842,7 +2119,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a1c74bd0e707297e2cb15b9fe3f06c6d9" name="a1c74bd0e707297e2cb15b9fe3f06c6d9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1c74bd0e707297e2cb15b9fe3f06c6d9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[3/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1c74bd0e707297e2cb15b9fe3f06c6d9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[3/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1866,7 +2143,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a1cd305090082469a57d28cc5c55ebd70" name="a1cd305090082469a57d28cc5c55ebd70"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1cd305090082469a57d28cc5c55ebd70">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[4/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1cd305090082469a57d28cc5c55ebd70">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[4/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1890,7 +2167,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a6c610ab66eb493188521a694cb8e633d" name="a6c610ab66eb493188521a694cb8e633d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6c610ab66eb493188521a694cb8e633d">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[5/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6c610ab66eb493188521a694cb8e633d">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[5/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1914,7 +2191,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a50e7f480e481b8a84e9daa174bd77e99" name="a50e7f480e481b8a84e9daa174bd77e99"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a50e7f480e481b8a84e9daa174bd77e99">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[6/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a50e7f480e481b8a84e9daa174bd77e99">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[6/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1938,7 +2215,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a29c01670d8a9660d1ca82f91592c7840" name="a29c01670d8a9660d1ca82f91592c7840"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a29c01670d8a9660d1ca82f91592c7840">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[7/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a29c01670d8a9660d1ca82f91592c7840">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[7/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1962,7 +2239,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ac5e8bb07c62bb8c2538b3fa65b858756" name="ac5e8bb07c62bb8c2538b3fa65b858756"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ac5e8bb07c62bb8c2538b3fa65b858756">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[8/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ac5e8bb07c62bb8c2538b3fa65b858756">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[8/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -1986,7 +2263,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a9e0cd0928d729d2d45e8986019badcf8" name="a9e0cd0928d729d2d45e8986019badcf8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a9e0cd0928d729d2d45e8986019badcf8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[9/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e0cd0928d729d2d45e8986019badcf8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[9/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2010,7 +2287,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a6b1cc65fa66e5004ad0a0205f6325082" name="a6b1cc65fa66e5004ad0a0205f6325082"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6b1cc65fa66e5004ad0a0205f6325082">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[10/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6b1cc65fa66e5004ad0a0205f6325082">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[10/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2034,7 +2311,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="abe369659eb390dd9d258b89a11ce63b8" name="abe369659eb390dd9d258b89a11ce63b8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#abe369659eb390dd9d258b89a11ce63b8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[11/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#abe369659eb390dd9d258b89a11ce63b8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[11/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2058,7 +2335,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="af5918c292b26b56e767f82092e3205fa" name="af5918c292b26b56e767f82092e3205fa"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af5918c292b26b56e767f82092e3205fa">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[12/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af5918c292b26b56e767f82092e3205fa">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[12/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2082,7 +2359,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a37dbbc6be0352543d87c38ac969b9c73" name="a37dbbc6be0352543d87c38ac969b9c73"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a37dbbc6be0352543d87c38ac969b9c73">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[13/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a37dbbc6be0352543d87c38ac969b9c73">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[13/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2106,7 +2383,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a275196ad8e238d02ec823404f51fc0cc" name="a275196ad8e238d02ec823404f51fc0cc"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a275196ad8e238d02ec823404f51fc0cc">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[14/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a275196ad8e238d02ec823404f51fc0cc">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[14/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2130,7 +2407,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="adc32146e81b5d8ac81fbf414d9f969fb" name="adc32146e81b5d8ac81fbf414d9f969fb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adc32146e81b5d8ac81fbf414d9f969fb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[15/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adc32146e81b5d8ac81fbf414d9f969fb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[15/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2154,7 +2431,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="af2e1adef0efb17e95451b53c43c08704" name="af2e1adef0efb17e95451b53c43c08704"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af2e1adef0efb17e95451b53c43c08704">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[16/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af2e1adef0efb17e95451b53c43c08704">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[16/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2178,7 +2455,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a08efbcc4de1b984c3255a8d200af1551" name="a08efbcc4de1b984c3255a8d200af1551"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a08efbcc4de1b984c3255a8d200af1551">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[17/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a08efbcc4de1b984c3255a8d200af1551">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[17/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2202,7 +2479,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ab310685fec77a9dbacd072fbc93c9cfd" name="ab310685fec77a9dbacd072fbc93c9cfd"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab310685fec77a9dbacd072fbc93c9cfd">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[18/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab310685fec77a9dbacd072fbc93c9cfd">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[18/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2226,7 +2503,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a2f7465af48a6e93829866c611bcaa53b" name="a2f7465af48a6e93829866c611bcaa53b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2f7465af48a6e93829866c611bcaa53b">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[19/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2f7465af48a6e93829866c611bcaa53b">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[19/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2250,7 +2527,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="aa7bf95a400ace60f8ed32041c40bbf5a" name="aa7bf95a400ace60f8ed32041c40bbf5a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa7bf95a400ace60f8ed32041c40bbf5a">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[20/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7bf95a400ace60f8ed32041c40bbf5a">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[20/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2274,7 +2551,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a489bca1aec80822bce33673a9a1aed51" name="a489bca1aec80822bce33673a9a1aed51"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a489bca1aec80822bce33673a9a1aed51">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[21/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a489bca1aec80822bce33673a9a1aed51">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[21/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2298,7 +2575,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a6e86a70186a75363e161e22010b8e8d4" name="a6e86a70186a75363e161e22010b8e8d4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a6e86a70186a75363e161e22010b8e8d4">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[22/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a6e86a70186a75363e161e22010b8e8d4">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[22/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2322,7 +2599,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a851bebff9c5663bc312022c73428d820" name="a851bebff9c5663bc312022c73428d820"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a851bebff9c5663bc312022c73428d820">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[23/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a851bebff9c5663bc312022c73428d820">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[23/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2346,7 +2623,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a90c457c87c9d3f0914974277096b554c" name="a90c457c87c9d3f0914974277096b554c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a90c457c87c9d3f0914974277096b554c">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[24/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a90c457c87c9d3f0914974277096b554c">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[24/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2370,7 +2647,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ab5c6f867773715c875c0699ce5fcdebb" name="ab5c6f867773715c875c0699ce5fcdebb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab5c6f867773715c875c0699ce5fcdebb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[25/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab5c6f867773715c875c0699ce5fcdebb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[25/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2394,7 +2671,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="adde752101568a36f6d88be7c594a9a11" name="adde752101568a36f6d88be7c594a9a11"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adde752101568a36f6d88be7c594a9a11">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[26/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adde752101568a36f6d88be7c594a9a11">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[26/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2418,7 +2695,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="adaf052a138c2cac35e65582c81684ce8" name="adaf052a138c2cac35e65582c81684ce8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adaf052a138c2cac35e65582c81684ce8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[27/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adaf052a138c2cac35e65582c81684ce8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[27/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2442,7 +2719,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a0010f8b506914f5fc58e3aba88dc2471" name="a0010f8b506914f5fc58e3aba88dc2471"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0010f8b506914f5fc58e3aba88dc2471">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[28/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0010f8b506914f5fc58e3aba88dc2471">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[28/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2466,7 +2743,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="aeac907854942a96b4254eaff13a71877" name="aeac907854942a96b4254eaff13a71877"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeac907854942a96b4254eaff13a71877">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[29/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aeac907854942a96b4254eaff13a71877">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[29/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2489,8 +2766,32 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
+<a id="a660a4db8ca608f033bc1478a173a8ecd" name="a660a4db8ca608f033bc1478a173a8ecd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a660a4db8ca608f033bc1478a173a8ecd">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[30/47]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TEST </td>
+          <td>(</td>
+          <td class="paramtype">OLCI4CollapseVsUpsert</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">RestartsBeforeAssertOnLongerKey</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>UC2: as UC1, but T1 upserts 05 05 07 01, which reaches 05 07's slot with a byte left over. </p>
+<p>T1 must still restart on the obsolete Root-I4, whose check comes before the prefix-free key assert. </p>
+
+</div>
+</div>
 <a id="a7d0888e3561501b66b753d60c07cb0ca" name="a7d0888e3561501b66b753d60c07cb0ca"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7d0888e3561501b66b753d60c07cb0ca">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[30/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7d0888e3561501b66b753d60c07cb0ca">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[31/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2508,13 +2809,13 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
       </table>
 </div><div class="memdoc">
 
-<p>UC1: on olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty prefix and the values of 05 07 and 05 08 in its slots, and at 10 a 26-byte key's chain. </p>
-<p>T1 upserts 05 05 07 while T2 removes the 26-byte key, whose chain cut collapses Root-I4 into that I4. Its prefix becomes 05, so T1's remaining key 05 07 reaches 05 07's slot. T1 must restart on the obsolete Root-I4 instead of running its lambda on 05 07's value. </p>
+<p>UC1: <a class="el" href="#a4efd42fbf093c62911ec68194af4bc42" title="On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with an empty pr...">run_value_slot_write_vs_i4_collapse()</a> with T1 upserting 05 05 07. </p>
+<p>T1 must restart on the obsolete Root-I4 instead of running its lambda on 05 07's value. </p>
 
 </div>
 </div>
 <a id="a8fc509cfd9c5d010191d49836766e071" name="a8fc509cfd9c5d010191d49836766e071"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8fc509cfd9c5d010191d49836766e071">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[31/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a8fc509cfd9c5d010191d49836766e071">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[32/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2538,7 +2839,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a17982ad9af72b7c1fb62c8c4bcb134fb" name="a17982ad9af72b7c1fb62c8c4bcb134fb"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a17982ad9af72b7c1fb62c8c4bcb134fb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[32/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a17982ad9af72b7c1fb62c8c4bcb134fb">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[33/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2562,7 +2863,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ad1ae970123bffe12e8db5677a3e422d5" name="ad1ae970123bffe12e8db5677a3e422d5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad1ae970123bffe12e8db5677a3e422d5">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[33/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ad1ae970123bffe12e8db5677a3e422d5">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[34/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2586,7 +2887,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a4a3e77eacb00d1e29c0b54a25407e119" name="a4a3e77eacb00d1e29c0b54a25407e119"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4a3e77eacb00d1e29c0b54a25407e119">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[34/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4a3e77eacb00d1e29c0b54a25407e119">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[35/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2610,7 +2911,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a72debfe12d6703f1a98333640492258b" name="a72debfe12d6703f1a98333640492258b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a72debfe12d6703f1a98333640492258b">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[35/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a72debfe12d6703f1a98333640492258b">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[36/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2634,7 +2935,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a78618f5088d75e3ef1ffbbbcceadfdf9" name="a78618f5088d75e3ef1ffbbbcceadfdf9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a78618f5088d75e3ef1ffbbbcceadfdf9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[36/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a78618f5088d75e3ef1ffbbbcceadfdf9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[37/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2658,7 +2959,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a0377afaecfa55cb310293daff3006b8c" name="a0377afaecfa55cb310293daff3006b8c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0377afaecfa55cb310293daff3006b8c">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[37/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0377afaecfa55cb310293daff3006b8c">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[38/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2682,7 +2983,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a2771dd1e31e55b1a52e2847ee7db3dc9" name="a2771dd1e31e55b1a52e2847ee7db3dc9"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2771dd1e31e55b1a52e2847ee7db3dc9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[38/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a2771dd1e31e55b1a52e2847ee7db3dc9">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[39/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2706,7 +3007,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a98d6faeec9a58ea86d0fdc1cd8ffb5d3" name="a98d6faeec9a58ea86d0fdc1cd8ffb5d3"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a98d6faeec9a58ea86d0fdc1cd8ffb5d3">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[39/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a98d6faeec9a58ea86d0fdc1cd8ffb5d3">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[40/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2730,7 +3031,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="af52351c8c6cb4088aa4ef28829ae9e44" name="af52351c8c6cb4088aa4ef28829ae9e44"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af52351c8c6cb4088aa4ef28829ae9e44">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[40/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af52351c8c6cb4088aa4ef28829ae9e44">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[41/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2753,8 +3054,56 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
+<a id="a55f27f77a7f8fac74f49ab76928992a6" name="a55f27f77a7f8fac74f49ab76928992a6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a55f27f77a7f8fac74f49ab76928992a6">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[42/47]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TEST </td>
+          <td>(</td>
+          <td class="paramtype">OLCPrefixSplitVsInsert</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">RestartsBeforeAssertOnLongerKey</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>IS1: as US2, but T1 inserts 05 02 07 01. </p>
+<p>T2's insert passes the sync point at Root-I4 and at the I4 below it too. </p>
+
+</div>
+</div>
+<a id="a42a7652a6aec1c171c83bc84405c3060" name="a42a7652a6aec1c171c83bc84405c3060"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a42a7652a6aec1c171c83bc84405c3060">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[43/47]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TEST </td>
+          <td>(</td>
+          <td class="paramtype">OLCPrefixSplitVsUpsert</td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">RestartsBeforeAssertOnLongerKey</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>US2: as US1, but T1 upserts 05 02 07 01, which reaches 05 01 02 07's slot with a byte left over. </p>
+<p>T1 must still restart on Root-I4, whose check comes before the prefix-free key assert. </p>
+
+</div>
+</div>
 <a id="adc4078f54aa771334ea6fe9e127faac8" name="adc4078f54aa771334ea6fe9e127faac8"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#adc4078f54aa771334ea6fe9e127faac8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[41/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#adc4078f54aa771334ea6fe9e127faac8">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[44/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2772,13 +3121,13 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
       </table>
 </div><div class="memdoc">
 
-<p>US1: on olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 02 and the values of 05 01 02 07 and 05 01 02 08 in its slots, and at 10 a 26-byte key's chain. </p>
-<p>T1 upserts 05 02 07 while T2 inserts 05 03 07, which splits that I4's prefix at its first byte: a new I4 at 05 holds it at 01, and its prefix becomes 02, so T1's remaining key 02 07 reaches 05 01 02 07's slot. T1 must restart on Root-I4, whose slot T2 rewrote, instead of running its lambda on 05 01 02 07's value. </p>
+<p>US1: <a class="el" href="#a3c3702fa6d913b8c916dd0c4cc77ae61" title="On olc_db&lt;key_view, std::uint64_t&gt;, Root-I4 with an empty prefix holds, at 05, an I4 with prefix 01 0...">run_value_slot_write_vs_prefix_split()</a> with T1 upserting 05 02 07. </p>
+<p>T1 must restart on Root-I4, whose slot T2 rewrote, instead of running its lambda on 05 01 02 07's value. </p>
 
 </div>
 </div>
 <a id="aa074f276cbe2e570061f438223361ba2" name="aa074f276cbe2e570061f438223361ba2"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa074f276cbe2e570061f438223361ba2">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[42/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa074f276cbe2e570061f438223361ba2">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[45/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2802,7 +3151,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ab18c67dd588c4c9877a97f8cca539196" name="ab18c67dd588c4c9877a97f8cca539196"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab18c67dd588c4c9877a97f8cca539196">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[43/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab18c67dd588c4c9877a97f8cca539196">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[46/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2826,7 +3175,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="ab4a5bb09c8c1d7aa05d6b37996d4e125" name="ab4a5bb09c8c1d7aa05d6b37996d4e125"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ab4a5bb09c8c1d7aa05d6b37996d4e125">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[44/44]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4a5bb09c8c1d7aa05d6b37996d4e125">&#9670;&#160;</a></span>UNODB_TEST() <span class="overload">[47/47]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2850,7 +3199,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="a7adc7dc7b1235fb5d5f5b597ad6a4517" name="a7adc7dc7b1235fb5d5f5b597ad6a4517"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7adc7dc7b1235fb5d5f5b597ad6a4517">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[1/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7adc7dc7b1235fb5d5f5b597ad6a4517">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[1/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2874,7 +3223,7 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 </div>
 </div>
 <a id="af3f687ea5e5575c29ef4f7fc8de5066d" name="af3f687ea5e5575c29ef4f7fc8de5066d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af3f687ea5e5575c29ef4f7fc8de5066d">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[2/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af3f687ea5e5575c29ef4f7fc8de5066d">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[2/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2897,8 +3246,32 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
+<a id="ac6d702364e808d14b808e61af9891deb" name="ac6d702364e808d14b808e61af9891deb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac6d702364e808d14b808e61af9891deb">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[3/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TYPED_TEST </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SplitChainBottomBelowInodeCutRestarts</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> removing the absent key that ends in key_a_last_byte, with no sibling, so that S is a one-child chain node over short_inode_key(key_a_last_byte): the old-depth walk reaches that key's slot with no key bytes left, and the chain cut's upgrade of R's read lock restarts it. </p>
+<p>Without that, the cut would find the I4 that T2's split installed in R's slot where it expects S: try_chain_cut's link assertion fails in a debug build, and a release build would unlink that I4 with every key below it. </p>
+
+</div>
+</div>
 <a id="a5b3f44c1d02a8cc2fd9f1ed2d472cab6" name="a5b3f44c1d02a8cc2fd9f1ed2d472cab6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5b3f44c1d02a8cc2fd9f1ed2d472cab6">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[3/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b3f44c1d02a8cc2fd9f1ed2d472cab6">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[4/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -2921,8 +3294,56 @@ template&lt;<a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a6
 
 </div>
 </div>
+<a id="aaf471a3212c5bedf07d8757e8b94e2da" name="aaf471a3212c5bedf07d8757e8b94e2da"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaf471a3212c5bedf07d8757e8b94e2da">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[5/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TYPED_TEST </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SplitInodeBelowInodeDescentRestarts</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> with key_a ending in key_a_last_byte and a sibling below_inode_tag, chain_key_filler_byte × 5, key_a_last_byte, whose last two bytes sit in an I4 C at S's chain_key_filler_byte slot. </p>
+<p>S's old-depth walk descends into C with the sibling's own remaining bytes, so the descent exit's unlock of R restarts it; without that, it would remove the sibling. </p>
+
+</div>
+</div>
+<a id="a68f83b03468c19641c4c79802355ba51" name="a68f83b03468c19641c4c79802355ba51"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a68f83b03468c19641c4c79802355ba51">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[6/7]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_concurrency.cpp}::UNODB_TYPED_TEST </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCRemoveDescentVsSplit.html">OLCRemoveDescentVsSplit</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">SplitMinSizeInodeBelowInodeValueRemovalRestarts</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p><a class="el" href="#a918eac1e2d9b03c9c90b67b79e07e5ba" title="Root R holds the one-byte key 0x20 and, at below_inode_tag, an I4 S over short_inode_key(key_a_last) ...">assert_remove_restarts_after_short_inode_split()</a> removing the absent key that ends in key_a_last_byte, with S over short_inode_key(key_a_last_byte) and short_inode_key(short_sib_last_byte): S is at its minimum size, and the old-depth walk reaches the min-size value removal, whose check of R restarts it. </p>
+<p>Without that check, it would remove short_inode_key(key_a_last_byte). </p>
+
+</div>
+</div>
 <a id="af9a3291526d4993d52971bbdd1fb8784" name="af9a3291526d4993d52971bbdd1fb8784"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af9a3291526d4993d52971bbdd1fb8784">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[4/4]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af9a3291526d4993d52971bbdd1fb8784">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[7/7]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -3003,6 +3424,33 @@ template&lt;class Db&gt; </div>
 
 </div>
 </div>
+<a id="a93364f8c7a1f7e34231668101bdfe4dc" name="a93364f8c7a1f7e34231668101bdfe4dc"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a93364f8c7a1f7e34231668101bdfe4dc">&#9670;&#160;</a></span>keyless_leaf_read_hits_v</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;class Db&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">unsigned anonymous_namespace{test_art_concurrency.cpp}::keyless_leaf_read_hits_v = <a class="el" href="#ac82085cab76ba17af61e64602d4ae0a1">has_leaf_nodes_v</a>&lt;Db&gt; ? 1U : 0U</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Hits of sync_before_remove_child_read that remove_or_choose_subtree's read of one keyless leaf adds in a <em class="arg">Db</em> of <a class="el" href="#a38f88d3b0eea5425eeec11eab237aa47" title="The OLC key_view databases without a heap, which assert_remove_keeps_other_keys() and assert_step_res...">OLCKeyViewTypes</a>: none where values are packed into inode slots. </p>
+<p>The chain branch reads a chain bottom's leaf without that point. </p>
+
+</div>
+</div>
 <a id="a8a4ad0f2d4d98c64a558820f93e4a64b" name="a8a4ad0f2d4d98c64a558820f93e4a64b"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a8a4ad0f2d4d98c64a558820f93e4a64b">&#9670;&#160;</a></span>padded_step_scan_hits</h2>
 
@@ -3077,6 +3525,32 @@ template&lt;class Db&gt; </div>
 <div class="line">                                       std::byte{0x08}}</div>
 </div><!-- fragment -->
 <p>The bytes of short_key_b: 07 00 08. </p>
+
+</div>
+</div>
+<a id="a9e0bad32f45aaaaa1b366c81d6cbe290" name="a9e0bad32f45aaaaa1b366c81d6cbe290"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9e0bad32f45aaaaa1b366c81d6cbe290">&#9670;&#160;</a></span>short_key_c_bytes</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::array anonymous_namespace{test_art_concurrency.cpp}::short_key_c_bytes</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel constexpr">constexpr</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+<b>Initial value:</b><div class="fragment"><div class="line">{std::byte{0x07}, std::byte{0x00},</div>
+<div class="line">                                       std::byte{0x09}}</div>
+</div><!-- fragment -->
+<p>The bytes of short_key_c: 07 00 09. </p>
 
 </div>
 </div>

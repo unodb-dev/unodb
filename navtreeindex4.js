@@ -1,5 +1,11 @@
 var NAVTREEINDEX4 =
 {
+"classunodb_1_1detail_1_1basic__node__ptr.html#aa18f73ec20fc9c6b99a583a6041cbb89":[5,0,30,0,23,14],
+"classunodb_1_1detail_1_1basic__node__ptr.html#aa18f73ec20fc9c6b99a583a6041cbb89":[7,0,15,0,22,14],
+"classunodb_1_1detail_1_1basic__node__ptr.html#aa264a5a5a523dccbf198e7ed863da36f":[5,0,30,0,23,5],
+"classunodb_1_1detail_1_1basic__node__ptr.html#aa264a5a5a523dccbf198e7ed863da36f":[7,0,15,0,22,5],
+"classunodb_1_1detail_1_1basic__node__ptr.html#abbdb97298a0f07ae140cb2df9f832583":[5,0,30,0,23,12],
+"classunodb_1_1detail_1_1basic__node__ptr.html#abbdb97298a0f07ae140cb2df9f832583":[7,0,15,0,22,12],
 "classunodb_1_1detail_1_1basic__node__ptr.html#acefc94edd4cb286796d99fd39015957f":[5,0,30,0,23,3],
 "classunodb_1_1detail_1_1basic__node__ptr.html#acefc94edd4cb286796d99fd39015957f":[7,0,15,0,22,3],
 "classunodb_1_1detail_1_1basic__node__ptr.html#ad172bc7ee6fb6b1fb4952ddddf27ec53":[5,0,30,0,23,0],
@@ -243,11 +249,5 @@ var NAVTREEINDEX4 =
 "classunodb_1_1fake__read__critical__section.html#a1834bcb13672a64d97f531ae751cb0a8":[5,0,30,12,4],
 "classunodb_1_1fake__read__critical__section.html#a1834bcb13672a64d97f531ae751cb0a8":[7,0,15,11,4],
 "classunodb_1_1fake__read__critical__section.html#a3519c8982ff793ce2731ae85816c6f96":[5,0,30,12,3],
-"classunodb_1_1fake__read__critical__section.html#a3519c8982ff793ce2731ae85816c6f96":[7,0,15,11,3],
-"classunodb_1_1fake__read__critical__section.html#a40d38ea7e822ba2331772c482621d69d":[5,0,30,12,6],
-"classunodb_1_1fake__read__critical__section.html#a40d38ea7e822ba2331772c482621d69d":[7,0,15,11,6],
-"classunodb_1_1fake__read__critical__section.html#a5818b3291ce3cc94d3faac099619482a":[5,0,30,12,1],
-"classunodb_1_1fake__read__critical__section.html#a5818b3291ce3cc94d3faac099619482a":[7,0,15,11,1],
-"classunodb_1_1fake__read__critical__section.html#a6084ed8ab51bf728e19de74e8394d0d7":[5,0,30,12,5],
-"classunodb_1_1fake__read__critical__section.html#a6084ed8ab51bf728e19de74e8394d0d7":[7,0,15,11,5]
+"classunodb_1_1fake__read__critical__section.html#a3519c8982ff793ce2731ae85816c6f96":[7,0,15,11,3]
 };

@@ -104,12 +104,54 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a67f674e1f9894349383485506495e3b6" id="r_a67f674e1f9894349383485506495e3b6"><td class="memTemplParams" colspan="2"><a id="a67f674e1f9894349383485506495e3b6" name="a67f674e1f9894349383485506495e3b6"></a>
 template&lt;typename Key, typename Value, typename HeapTag, class INode&gt; </td></tr>
 <tr class="memitem:a67f674e1f9894349383485506495e3b6 template"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; * &gt;&#160;</td><td class="memItemRight" valign="bottom"><b>add_or_choose_subtree</b> (INode &amp;<a class="el" href="classunodb_1_1detail_1_1inode.html">inode</a>, std::byte key_byte, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; k, Value v, <a class="el" href="classunodb_1_1olc__db.html">olc_db</a>&lt; Key, Value, HeapTag &gt; &amp;db_instance, <a class="el" href="classunodb_1_1detail_1_1tree__depth.html">tree_depth</a>&lt; <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; &gt; depth, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;node_critical_section, <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; *node_in_parent, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;parent_critical_section, typename olc_art_policy&lt; Key, Value, HeapTag &gt;::db_leaf_unique_ptr &amp;cached_leaf)</td></tr>
-<tr class="memitem:a42c4bb8c2e56ceeb33d1bbe86de4dd15" id="r_a42c4bb8c2e56ceeb33d1bbe86de4dd15"><td class="memTemplParams" colspan="2">template&lt;typename Key, typename Value, typename HeapTag, class INode&gt; </td></tr>
-<tr class="memitem:a42c4bb8c2e56ceeb33d1bbe86de4dd15 template"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a42c4bb8c2e56ceeb33d1bbe86de4dd15">remove_or_choose_subtree</a> (INode &amp;<a class="el" href="classunodb_1_1detail_1_1inode.html">inode</a>, std::byte key_byte, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; k, <a class="el" href="classunodb_1_1olc__db.html">olc_db</a>&lt; Key, Value, HeapTag &gt; &amp;db_instance, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;parent_critical_section, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;node_critical_section, <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; *node_in_parent, <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; **child_in_parent, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> *child_critical_section, <a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a64b8e3">node_type</a> *child_type, <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> *child, std::optional&lt; <a class="el" href="namespaceunodb.html#ac945c9e26d086ba965fbd2b64458e7d5">version_tag_type</a> &gt; captured_ver=std::nullopt)</td></tr>
+<tr class="memitem:a54974887abb328ce0e293055142140fa" id="r_a54974887abb328ce0e293055142140fa"><td class="memTemplParams" colspan="2">template&lt;typename Key, typename Value, typename HeapTag, class INode&gt; </td></tr>
+<tr class="memitem:a54974887abb328ce0e293055142140fa template"><td class="memItemLeft" align="right" valign="top">static std::optional&lt; bool &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a54974887abb328ce0e293055142140fa">remove_or_choose_subtree</a> (INode &amp;<a class="el" href="classunodb_1_1detail_1_1inode.html">inode</a>, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; remaining_key, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; k, <a class="el" href="classunodb_1_1olc__db.html">olc_db</a>&lt; Key, Value, HeapTag &gt; &amp;db_instance, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;parent_critical_section, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> &amp;node_critical_section, <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; *node_in_parent, <a class="el" href="classunodb_1_1in__critical__section.html">in_critical_section</a>&lt; <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> &gt; **child_in_parent, <a class="el" href="classunodb_1_1optimistic__lock_1_1read__critical__section.html">optimistic_lock::read_critical_section</a> *child_critical_section, <a class="el" href="namespaceunodb.html#a074fabb6a852ee032fb9b7f35a64b8e3">node_type</a> *child_type, <a class="el" href="namespaceunodb_1_1detail.html#a9e28ff64643d7b21856f2d58d5b51721">olc_node_ptr</a> *child, std::optional&lt; <a class="el" href="namespaceunodb.html#ac945c9e26d086ba965fbd2b64458e7d5">version_tag_type</a> &gt; captured_ver=std::nullopt)</td></tr>
+<tr class="memitem:a4bf8ff1ea7b47cf1bba0be2b845dcd94" id="r_a4bf8ff1ea7b47cf1bba0be2b845dcd94"><td class="memTemplParams" colspan="2">template&lt;typename Key, typename Value, typename HeapTag&gt; </td></tr>
+<tr class="memitem:a4bf8ff1ea7b47cf1bba0be2b845dcd94 template"><td class="memItemLeft" align="right" valign="top">static constexpr bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4bf8ff1ea7b47cf1bba0be2b845dcd94">leaf_key_mismatch</a> (const olc_leaf_type&lt; Key, Value &gt; *leaf, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; remaining_key, <a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt; k) noexcept</td></tr>
+<tr class="memdesc:a4bf8ff1ea7b47cf1bba0be2b845dcd94"><td class="mdescLeft">&#160;</td><td class="mdescRight">Whether <em class="arg">leaf</em>, found for <em class="arg">remaining_key's</em> first byte, does not hold the key <em class="arg">k</em>, given that the descent reached <em class="arg">leaf</em> at <em class="arg">k's</em> depth.  <br /></td></tr>
 </table>
 <a name="doc-func-members" id="doc-func-members"></a><h2 id="header-doc-func-members" class="groupheader">Member Function Documentation</h2>
-<a id="a42c4bb8c2e56ceeb33d1bbe86de4dd15" name="a42c4bb8c2e56ceeb33d1bbe86de4dd15"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42c4bb8c2e56ceeb33d1bbe86de4dd15">&#9670;&#160;</a></span>remove_or_choose_subtree()</h2>
+<a id="a4bf8ff1ea7b47cf1bba0be2b845dcd94" name="a4bf8ff1ea7b47cf1bba0be2b845dcd94"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4bf8ff1ea7b47cf1bba0be2b845dcd94">&#9670;&#160;</a></span>leaf_key_mismatch()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Key, typename Value, typename HeapTag&gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">constexpr bool unodb::detail::olc_impl_helpers::leaf_key_mismatch </td>
+          <td>(</td>
+          <td class="paramtype">const olc_leaf_type&lt; Key, Value &gt; *</td>          <td class="paramname"><span class="paramname"><em>leaf</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt;</td>          <td class="paramname"><span class="paramname"><em>remaining_key</em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt;</td>          <td class="paramname"><span class="paramname"><em>k</em></span>&#160;)</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel inline">inline</span><span class="mlabel static">static</span><span class="mlabel nodiscard">nodiscard</span><span class="mlabel constexpr">constexpr</span><span class="mlabel noexcept">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Whether <em class="arg">leaf</em>, found for <em class="arg">remaining_key's</em> first byte, does not hold the key <em class="arg">k</em>, given that the descent reached <em class="arg">leaf</em> at <em class="arg">k's</em> depth. </p>
+<p>A keyless leaf has no key to compare: a key with bytes left past that one extends the stored key. At a depth that a prefix split or an I4 collapse made stale, a keyless leaf's answer can be wrong either way; the caller's later parent unlock or write lock restarts such a descent. </p>
+
+</div>
+</div>
+<a id="a54974887abb328ce0e293055142140fa" name="a54974887abb328ce0e293055142140fa"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a54974887abb328ce0e293055142140fa">&#9670;&#160;</a></span>remove_or_choose_subtree()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -127,7 +169,7 @@ template&lt;typename Key, typename Value, typename HeapTag, class INode&gt; </di
         <tr>
           <td class="paramkey"></td>
           <td></td>
-          <td class="paramtype">std::byte</td>          <td class="paramname"><span class="paramname"><em>key_byte</em></span>, </td>
+          <td class="paramtype"><a class="el" href="structunodb_1_1detail_1_1basic__art__key.html">basic_art_key</a>&lt; Key &gt;</td>          <td class="paramname"><span class="paramname"><em>remaining_key</em></span>, </td>
         </tr>
         <tr>
           <td class="paramkey"></td>
@@ -188,6 +230,7 @@ template&lt;typename Key, typename Value, typename HeapTag, class INode&gt; </di
 </div><div class="memdoc">
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
+    <tr><td class="paramname">remaining_key</td><td>The key's bytes from <em class="arg">inode's</em> dispatch byte on. </td></tr>
     <tr><td class="paramname">captured_ver</td><td>Version observed by the upsert lambda. Default (0) means no CAS check — used by plain remove(). Note: version 0 is a valid lock state (newly-created inode, never write-locked). If a lambda observes version 0, the CAS gate is skipped, but correctness is still guaranteed by write_guard's own version validation (must_restart). </td></tr>
   </table>
   </dd>

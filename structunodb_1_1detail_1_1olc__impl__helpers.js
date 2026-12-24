@@ -1,4 +1,5 @@
 var structunodb_1_1detail_1_1olc__impl__helpers =
 [
-    [ "remove_or_choose_subtree", "structunodb_1_1detail_1_1olc__impl__helpers.html#a42c4bb8c2e56ceeb33d1bbe86de4dd15", null ]
+    [ "leaf_key_mismatch", "structunodb_1_1detail_1_1olc__impl__helpers.html#a4bf8ff1ea7b47cf1bba0be2b845dcd94", null ],
+    [ "remove_or_choose_subtree", "structunodb_1_1detail_1_1olc__impl__helpers.html#a54974887abb328ce0e293055142140fa", null ]
 ];

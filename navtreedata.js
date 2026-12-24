@@ -120,20 +120,20 @@ var NAVTREE =
 var NAVTREEINDEX =
 [
 "annotated.html",
-"classunodb_1_1db.html#ab44447a83db994122fd5f90e4d95c6fa",
-"classunodb_1_1detail_1_1basic__inode__16.html#a7df351453216d67056618e4315d251cb",
-"classunodb_1_1detail_1_1basic__inode__48.html#a71f2abecee53674821566d031b78c10c",
-"classunodb_1_1detail_1_1basic__node__ptr.html#acefc94edd4cb286796d99fd39015957f",
-"classunodb_1_1fake__read__critical__section.html#aef58c23a1eca1fac26c4a7ee1ff28b27",
-"classunodb_1_1olc__db.html#a4193d26fa18740f1e9fef6c56bf4a8f8",
-"classunodb_1_1optimistic__lock_1_1write__guard.html#aecfbd1a3a70115e656ad5ae57de13d8f",
-"classunodb_1_1qsbr__ptr.html#abd3a78cf23f7e31d7322b7f2a80e250e",
-"group__internal.html#ga64906efb65be8598a955afeb9ec61eae",
-"namespaceanonymous__namespace_02test__art__concurrency_8cpp_03.html#aa878c2caa6bd6be5f4076ce7b3da5b12",
-"namespacemembers_u.html",
-"structunodb_1_1detail_1_1basic__art__key.html#a2424f684fcd0eb8c9af138caaf4befe5",
-"structunodb_1_1detail_1_1value__bitmask__field_3_01false_00_01Storage_00_01CritSec_01_4.html",
-"unionunodb_1_1detail_1_1key__prefix__snapshot.html#aef125645bbaaf0270fea3ccaeddf1b7b"
+"classunodb_1_1db.html#aad8cff3cf587b335de979089d2721846",
+"classunodb_1_1detail_1_1basic__inode__16.html#a715a081ba901021220de8175412af46a",
+"classunodb_1_1detail_1_1basic__inode__48.html#a6720b4f2204346f2cd49ebc333a5e71e",
+"classunodb_1_1detail_1_1basic__node__ptr.html#aa18f73ec20fc9c6b99a583a6041cbb89",
+"classunodb_1_1fake__read__critical__section.html#a40d38ea7e822ba2331772c482621d69d",
+"classunodb_1_1olc__db.html#a3ceccfe1fef76e1efed66e121885508b",
+"classunodb_1_1optimistic__lock_1_1write__guard.html#aa9e2296850d48a7c50d40be79036be07",
+"classunodb_1_1qsbr__ptr.html#aa50342ce31f3823ae489b295cb0592cf",
+"group__internal.html#ga597f18c76f2d7b0e86e9a164bc8f0a80",
+"namespaceanonymous__namespace_02test__art__concurrency_8cpp_03.html#a9064461ca26c2dd16442e476fc704f6f",
+"namespacemembers_func.html",
+"structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__keys__beside__sib.html#a6eaa126a0761c7dd6149b8edb7e7f8e5",
+"structunodb_1_1detail_1_1key__prefix__snapshot_1_1inode__fields.html",
+"unionunodb_1_1detail_1_1key__prefix.html#a6051ae53979f60d48223a6d98f650f0d"
 ];
 
 var SYNCONMSG = 'click to disable panel synchronization';

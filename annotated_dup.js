@@ -20,7 +20,8 @@ var annotated_dup =
       [ "EncodingTestHeap", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1EncodingTestHeap.html", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1EncodingTestHeap" ],
       [ "chain_key_pair", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__key__pair.html", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__key__pair" ],
       [ "chain_keys_beside_sib", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__keys__beside__sib.html", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1chain__keys__beside__sib" ],
-      [ "first_entry", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry.html", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry" ]
+      [ "first_entry", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry.html", "structanonymous__namespace_02test__art__concurrency_8cpp_03_1_1first__entry" ],
+      [ "OLCKeyExtendsStoredKey", "classanonymous__namespace_02test__art__concurrency_8cpp_03_1_1OLCKeyExtendsStoredKey.html", null ]
     ] ],
     [ "anonymous_namespace{test_art_heap.cpp}", "namespaceanonymous__namespace_02test__art__heap_8cpp_03.html", [
       [ "HeapArtTest", "classanonymous__namespace_02test__art__heap_8cpp_03_1_1HeapArtTest.html", null ],

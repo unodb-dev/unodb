@@ -287,6 +287,14 @@ Functions</h2></td></tr>
 <tr class="memdesc:aeb1a81158f86584e6119104ee86acd2c"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reverse scan_from with empty key_view on OLC tree.  <br /></td></tr>
 <tr class="memitem:aa7f7286c5cec8a61fc5c7499e9b210e5" id="r_aa7f7286c5cec8a61fc5c7499e9b210e5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aa7f7286c5cec8a61fc5c7499e9b210e5">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">ARTKeyViewFullChainTest</a>, GetRejectsStrictSupersetOfVISKey)</td></tr>
 <tr class="memdesc:aa7f7286c5cec8a61fc5c7499e9b210e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert a short (1-byte) key packed as VIS, then query with a longer key that shares the same dispatch byte.  <br /></td></tr>
+<tr class="memitem:aaee641fc96f5cfd6f4064fdd3f99c59a" id="r_aaee641fc96f5cfd6f4064fdd3f99c59a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#aaee641fc96f5cfd6f4064fdd3f99c59a">UNODB_TYPED_TEST</a> (<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">ARTKeyViewFullChainTest</a>, RemoveRejectsStrictSupersetOfVISKey)</td></tr>
+<tr class="memdesc:aaee641fc96f5cfd6f4064fdd3f99c59a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Insert two short keys packed as VIS under the root inode4, then remove a longer key that shares the first one's dispatch byte.  <br /></td></tr>
+<tr class="memitem:ab19baf3c733fa688d1a4de0f49897995" id="r_ab19baf3c733fa688d1a4de0f49897995"><td class="memItemLeft" align="right" valign="top"><a id="ab19baf3c733fa688d1a4de0f49897995" name="ab19baf3c733fa688d1a4de0f49897995"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">ARTKeyViewFullChainTest</a>, UpsertSplitsPrefixWithKeyBytesLeft)</td></tr>
+<tr class="memdesc:ab19baf3c733fa688d1a4de0f49897995"><td class="mdescLeft">&#160;</td><td class="mdescRight">assert_upsert_splits_prefix() with 0x00 × 6, 0x01, 0x00, which leaves a key byte past the split's dispatch byte, so the upsert must build a one-inode4 chain below the new inode4. <br /></td></tr>
+<tr class="memitem:a1b9a78dbef732a24e13140f6582aec51" id="r_a1b9a78dbef732a24e13140f6582aec51"><td class="memItemLeft" align="right" valign="top"><a id="a1b9a78dbef732a24e13140f6582aec51" name="a1b9a78dbef732a24e13140f6582aec51"></a>
+&#160;</td><td class="memItemRight" valign="bottom"><b>UNODB_TYPED_TEST</b> (<a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">ARTKeyViewFullChainTest</a>, UpsertSplitsPrefixAtKeyEnd)</td></tr>
+<tr class="memdesc:a1b9a78dbef732a24e13140f6582aec51"><td class="mdescLeft">&#160;</td><td class="mdescRight">assert_upsert_splits_prefix() with 0x00 × 5, 0x01, which ends at the split's dispatch byte, so the upsert stores its value in the new inode4's slot with no chain below it. <br /></td></tr>
 <tr class="memitem:a4ed9339b3d87eaf3deaa58a450f72c2f" id="r_a4ed9339b3d87eaf3deaa58a450f72c2f"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#a4ed9339b3d87eaf3deaa58a450f72c2f">copy_key</a> (<a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a> kv, std::span&lt; std::byte &gt; buf) noexcept</td></tr>
 <tr class="memdesc:a4ed9339b3d87eaf3deaa58a450f72c2f"><td class="mdescLeft">&#160;</td><td class="mdescRight">Copy an encoded key into caller-owned storage; the returned view is valid for the lifetime of <span class="tt">buf</span>.  <br /></td></tr>
 <tr class="memitem:abf71517691422736207f81ff49d07df8" id="r_abf71517691422736207f81ff49d07df8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespaceunodb.html#a1893d992823119cb454026ee0c85d024">unodb::key_view</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="#abf71517691422736207f81ff49d07df8">make_key</a> (<a class="el" href="classunodb_1_1key__encoder.html">unodb::key_encoder</a> &amp;enc, std::uint8_t tag, std::uint64_t v)</td></tr>
@@ -654,7 +662,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="af55e2c700373bec1ae6c2685bd83bbc1" name="af55e2c700373bec1ae6c2685bd83bbc1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af55e2c700373bec1ae6c2685bd83bbc1">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[1/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#af55e2c700373bec1ae6c2685bd83bbc1">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[1/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -678,7 +686,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a535436d7c1d96a6b3922ff1913159ba0" name="a535436d7c1d96a6b3922ff1913159ba0"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a535436d7c1d96a6b3922ff1913159ba0">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[2/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a535436d7c1d96a6b3922ff1913159ba0">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[2/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -702,7 +710,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aa7f7286c5cec8a61fc5c7499e9b210e5" name="aa7f7286c5cec8a61fc5c7499e9b210e5"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa7f7286c5cec8a61fc5c7499e9b210e5">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[3/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7f7286c5cec8a61fc5c7499e9b210e5">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[3/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -726,7 +734,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="ae0ae0f5db15915b65f8261c4171dfa2b" name="ae0ae0f5db15915b65f8261c4171dfa2b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ae0ae0f5db15915b65f8261c4171dfa2b">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[4/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#ae0ae0f5db15915b65f8261c4171dfa2b">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[4/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -750,7 +758,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a88ba90fd0d7293fe75cd1e0f8476a216" name="a88ba90fd0d7293fe75cd1e0f8476a216"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a88ba90fd0d7293fe75cd1e0f8476a216">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[5/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a88ba90fd0d7293fe75cd1e0f8476a216">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[5/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -774,7 +782,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a1ec98261ac63c2e3411e231792f5041d" name="a1ec98261ac63c2e3411e231792f5041d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1ec98261ac63c2e3411e231792f5041d">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[6/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a1ec98261ac63c2e3411e231792f5041d">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[6/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -798,7 +806,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a42bd2618bc87f96af06dceaf3b475df6" name="a42bd2618bc87f96af06dceaf3b475df6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a42bd2618bc87f96af06dceaf3b475df6">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[7/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a42bd2618bc87f96af06dceaf3b475df6">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[7/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -822,8 +830,32 @@ Functions</h2></td></tr>
 
 </div>
 </div>
+<a id="aaee641fc96f5cfd6f4064fdd3f99c59a" name="aaee641fc96f5cfd6f4064fdd3f99c59a"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aaee641fc96f5cfd6f4064fdd3f99c59a">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[8/13]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">anonymous_namespace{test_art_key_view_full_chain.cpp}::UNODB_TYPED_TEST </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classanonymous__namespace_02test__art__key__view__full__chain_8cpp_03_1_1ARTKeyViewFullChainTest.html">ARTKeyViewFullChainTest</a></td>          <td class="paramname"><span class="paramname"><em></em></span>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">RemoveRejectsStrictSupersetOfVISKey</td>          <td class="paramname"><span class="paramname"><em></em></span>&#160;)</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Insert two short keys packed as VIS under the root inode4, then remove a longer key that shares the first one's dispatch byte. </p>
+<p>remove() must return false, and both short keys must keep their values. </p>
+
+</div>
+</div>
 <a id="a0afda8a89100a79ab008cb318181eb30" name="a0afda8a89100a79ab008cb318181eb30"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0afda8a89100a79ab008cb318181eb30">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[8/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a0afda8a89100a79ab008cb318181eb30">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[9/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -847,7 +879,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="aeb1a81158f86584e6119104ee86acd2c" name="aeb1a81158f86584e6119104ee86acd2c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aeb1a81158f86584e6119104ee86acd2c">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[9/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#aeb1a81158f86584e6119104ee86acd2c">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[10/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -871,7 +903,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a3563c7cd94a2ceca31fa4c41529f05ad" name="a3563c7cd94a2ceca31fa4c41529f05ad"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a3563c7cd94a2ceca31fa4c41529f05ad">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[10/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a3563c7cd94a2ceca31fa4c41529f05ad">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[11/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -895,7 +927,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a4fcd8391d0aa17d911513bc5718d8fa1" name="a4fcd8391d0aa17d911513bc5718d8fa1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a4fcd8391d0aa17d911513bc5718d8fa1">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[11/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a4fcd8391d0aa17d911513bc5718d8fa1">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[12/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -919,7 +951,7 @@ Functions</h2></td></tr>
 </div>
 </div>
 <a id="a7a3e04b774812e38811fdd63e8e35271" name="a7a3e04b774812e38811fdd63e8e35271"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a7a3e04b774812e38811fdd63e8e35271">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[12/12]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a3e04b774812e38811fdd63e8e35271">&#9670;&#160;</a></span>UNODB_TYPED_TEST() <span class="overload">[13/13]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
